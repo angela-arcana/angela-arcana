@@ -1,0 +1,371 @@
+import assert from 'node:assert/strict'
+import app from './dist/server/index.js'
+import {randomBytes} from 'node:crypto'
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import vm from 'node:vm'
+const db=new DatabaseSync(':memory:')
+db.exec(readFileSync('drizzle/0000_inquiries.sql','utf8'))
+const env={PREVIEW_PATH:randomBytes(24).toString('hex'),DB:{prepare(sql){return {bind(...args){return {first:()=>db.prepare(sql).get(...args)}}}}}}
+const base='https://review.example', url='/'+env.PREVIEW_PATH+'/'
+const visit=(path,options={},settings=env)=>app.fetch(new Request(base+path,options),settings)
+const variants=[
+ {folder:'green',title:'Deep Emerald',color:'002019',id:'b'},
+ {folder:'black',title:'Soft Black',color:'231d1d',id:'c',portrait:'angela-black.jpg?v=2'},
+ {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=2',satin:true}
+]
+const marks={'cartier.png':'image/png','saturn-road.png':'image/png','weddings.svg':'image/svg+xml'}
+const guardedPaths=variants.flatMap(({folder})=>[
+ '/'+folder+'/dividers','/'+folder+'/orbits',
+ ...Object.keys(marks).map(name=>'/'+folder+'/'+name),
+ '/'+folder,'/'+folder+'/','/'+folder+'/cards/17.webp','/'+folder+'/api/inquiries','/'+folder+'/angela-black.jpg',
+ url+folder+'/inbox',url+folder+'/'+folder+'/'
+])
+for(const path of [...guardedPaths,'/','/inbox','/cards/17.webp','/angela.jpg','/api/inquiries','/'+('0'.repeat(48))+'/','/seals',url+'inbox',url+'../private/inquiries.sqlite3']){
+ const r=await visit(path)
+ assert.equal(r.status,404)
+ assert.doesNotMatch(await r.text(),/Angela|arcana|PREVIEW/)
+}
+assert.equal((await visit(url,{},{})).status,404)
+assert.equal((await visit(url.slice(0,-1))).status,302)
+const opened=await visit(url), body=await opened.text()
+assert.equal(opened.status,200)
+assert.match(opened.headers.get('x-robots-tag'),/noindex/)
+assert.equal(body,readFileSync('content/index.html','utf8'))
+assert.equal((await visit('/dividers')).status,404)
+assert.equal((await visit('/orbits')).status,404)
+assert.doesNotMatch(body,/class="orbit-pin"|name="orbit" value=/)
+assert.doesNotMatch(body,/class="study-bar"|Divider study/)
+assert.match(body,/<\/div><\/div>\s*<p class="clients"><span>Past readings for<\/span>/)
+for(const prefix of [url,...variants.map(({folder})=>url+folder+'/')]){
+ const demo=await visit(prefix+'orbits')
+ assert.equal(demo.status,200)
+ assert.match(demo.headers.get('x-robots-tag'),/noindex/)
+ const page=await demo.text()
+ assert.match(page,/<title>Orbit study · Angela Arcana<\/title>/)
+ assert.equal(page.match(/name="orbit" value=/g)?.length,3)
+ assert.equal(page.match(/data-session="[345]" class="event"/g)?.length,3)
+ assert.equal(page.match(/class="client-/g)?.length,3)
+ assert.doesNotMatch(page,/<!--EVENTS-->/)
+ for(const [,code] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code)
+ const study=await visit(prefix+'dividers')
+ assert.equal(study.status,200)
+ assert.match(study.headers.get('x-robots-tag'),/noindex/)
+ const sample=await study.text()
+ assert.match(sample,/<title>Divider study · Angela Arcana<\/title>/)
+ assert.equal(sample.match(/name="divider"/g).length,4)
+ assert.equal(sample.match(/id="marks"/g).length,1)
+ assert.equal(sample.match(/class="client-/g).length,3)
+ assert.equal(sample.match(/<img src="cards\//g).length,3)
+ assert.doesNotMatch(sample,/<script|<form|<!--EVENTS-->/)
+}
+assert.match(body,/--deep:#0e192d;/)
+assert.equal((await visit('/angela-black.jpg')).status,404)
+for(const name of Object.keys(marks)){
+ assert.equal((await visit('/'+name)).status,404)
+ assert.ok(body.includes('url('+name+')'))
+}
+for(const name of ['Cartier','Saturn Road','Weddings'])assert.ok(body.includes('role="img" aria-label="'+name+'"'))
+const satinCss=readFileSync('content/satin.css','utf8')
+assert.match(satinCss,/linear-gradient\(/)
+const satinStyle='<style id="satin-gold">'+satinCss+'</style>'
+const basePortrait='src="angela.jpg?v=2"'
+const stripColors=html=>html.replace(/<title>[^<]+<\/title>/,'').replace(/(#|%23)[0-9a-f]{6}/g,'$1')
+for(const {folder,color,title,portrait,satin=false} of variants){
+ const path=url+folder+'/'
+ const redirect=await visit(url+folder+'?motion=off')
+ assert.equal(redirect.status,302)
+ assert.equal(redirect.headers.get('location'),path+'?motion=off')
+ const response=await visit(path)
+ assert.equal(response.status,200)
+ assert.match(response.headers.get('x-robots-tag'),/noindex/)
+ const html=await response.text()
+ assert.ok(html.includes('--deep:#'+color+';'))
+ assert.ok(html.includes('<title>'+title+' · Angela Arcana</title>'))
+ assert.ok(html.includes('name="theme-color" content="#'+color+'"'))
+ assert.ok(html.includes("fill='%23"+color+"'"))
+ assert.match(html,/--gold:#f0d098;/)
+ assert.match(html,/--paper:#fbf5e9;/)
+ assert.doesNotMatch(html,/(?:#|%23)(?:0e192d|101c34|111d33|223950|070f21|070c1d|03091c|050818)/)
+ if(color==='231d1d')assert.doesNotMatch(html,/(?:#|%23)(?:002019|042a22|0a3c31)/)
+ assert.equal(html.includes(satinStyle),satin)
+ const src=portrait?'src="'+portrait+'"':basePortrait
+ assert.ok(html.includes(src))
+ const photoUrl=portrait||'angela.jpg?v=2'
+ const photo=await visit(path+photoUrl)
+ assert.equal(photo.headers.get('content-type'),'image/jpeg')
+ assert.deepEqual(Buffer.from(await photo.arrayBuffer()),readFileSync('content/'+photoUrl.split('?')[0]))
+ const normalized=html.replace(satinStyle,'').replace(src,basePortrait)
+ assert.ok(stripColors(body)===stripColors(normalized),folder+' must match the base layout')
+ assert.ok(normalized.slice(normalized.indexOf('<main>'))===body.slice(body.indexOf('<main>')))
+}
+assert.equal(await (await visit(url)).text(),body)
+console.log('All four themes preserve the layout and scripts. Only soft black and satin gold load the new portrait.')
+assert.match(body,/Book a reading with Angela/)
+assert.match(body,/<nav id="nav"[^>]*>.*<a href="#deck">The Deck<\/a>/)
+assert.match(body,/<span class="desktop-label">Browse all tarot cards<\/span>/)
+assert.match(body,/<span class="mobile-label">Browse all cards<\/span>/)
+assert.doesNotMatch(body,/Browse all 84 cards|Cups and Swords illustrated|\.filters button span/)
+const heroDeckURL=body.match(/href="([^"]+)"[^>]*>Tarot Deck by Uusi/)[1]
+const credit=body.match(/<p class="credits"><a href="([^"]+)"[^>]*><em>Pagan Otherworlds<\/em> by Uusi<\/a><\/p>/)
+assert.equal(credit?.[1],heroDeckURL)
+assert.match(body,/cards\/-1\.webp\?v=gold1/)
+const cards=JSON.parse(body.match(/const cards=(\[.*\]);\n/)[1])
+assert.equal(cards.length,84)
+assert.equal(new Set(cards.map(c=>c.name)).size,84)
+assert.equal(new Set(cards.map(c=>c.q)).size,84)
+for(const [index,c] of cards.entries()){
+ assert.equal(c.id,index)
+ assert.equal(c.src,'cards/'+index+'.webp?v=gold1')
+ assert.ok(c.key && c.text && c.q)
+}
+for(const [group,count] of Object.entries({'Major Arcana':23,Wands:14,Cups:14,Swords:14,Pentacles:14,'Moon phases':5})){
+ assert.equal(cards.filter(c=>c.group===group).length,count)
+}
+console.log('84 named cards in six groups with a unique question per reading.')
+assert.match(body,/data-inbox="preview"/)
+assert.doesNotMatch(body,/localhost|127\.0\.0\.1|@gmail.com|formsubmit\.co|\/inbox|id="motion"|arrival-seal|<iframe/i)
+const script=body.split('<script>')[1].split('</script>')[0]
+new vm.Script(script)
+const init=script.slice(script.indexOf('const narrow='),script.indexOf('const spring='))
+for(const systemReduced of [true,false]){
+ for(const search of ['','?motion=off']){
+  const page={documentElement:{dataset:{}}}
+  const sandbox={location:{search},document:page,URLSearchParams,Element:{prototype:{animate(){}}},matchMedia:()=>({matches:systemReduced})}
+  vm.runInNewContext(init,sandbox)
+  assert.equal(page.documentElement.dataset.motion,search?'off':'on')
+ }
+}
+for(const feature of ['openOrbits()','handles.forEach(settle)','top.animate(topReveal()', '...topReveal(start/duration,180)','riffle(true)','riffle(false)','turnAndTravel(start,id)','zoomFromSpread(start,id)','dealFan()','burst(area,13)'])assert.ok(script.includes(feature),feature)
+console.log('All opening, shuffle and draw effects present. Motion on by default with either device preference.')
+const part=(from,to)=>{
+ const a=script.indexOf(from),b=script.indexOf(to,a+1)
+ assert.ok(a>=0&&b>a,from)
+ return script.slice(a,b)
+}
+// Check each real in-page destination, including the separate deck dialog.
+const anchors=[...body.matchAll(/<a [^>]*href="#([^"]+)"/g)].map(m=>m[1])
+for(const id of new Set(anchors)){
+ const kind=id==='library'?'dialog':'section'
+ assert.equal(body.match(new RegExp('<'+kind+' [^>]*id="'+id+'"','g'))?.length,1,id)
+}
+assert.match(body,/\.voice a::after\{content:none\}/)
+assert.match(body,/html\[data-motion=off\]\{scroll-behavior:auto\}/)
+{
+ let next,progress=0,finished=0
+ const classes=new Set()
+ const root={scrollHeight:5000,clientHeight:900,classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)},style:{setProperty(){},removeProperty(){}}}
+ const viewport=Object.assign(new EventTarget(),{scrollY:0,scrollTo({top}){this.scrollY=top}})
+ const section={getBoundingClientRect:()=>({top:4400-viewport.scrollY}),scrollIntoView(){finished++;viewport.scrollY=4100}}
+ const glide=vm.runInNewContext(part('let stopGlide',"document.addEventListener('click'")+'\nglideTo',{
+  document:{documentElement:root},window:viewport,AbortController,performance:{now:()=>0},
+  requestAnimationFrame:fn=>{next=fn},cancelAnimationFrame:()=>{next=null},
+  getComputedStyle:()=>({animationName:'anchor-glide',getPropertyValue:()=>String(progress)})
+ })
+ glide(section)
+ progress=.5;next(400)
+ assert.equal(viewport.scrollY,2050)
+ viewport.dispatchEvent(new Event('wheel'))
+ assert.equal(next,null)
+ assert.equal(finished,0)
+ assert.equal(classes.size,0)
+ glide(section)
+ progress=1;next(800)
+ assert.equal(finished,1)
+ assert.equal(viewport.scrollY,4100)
+ assert.equal(classes.size,0)
+ glide(section)
+ assert.equal(next,null)
+}
+console.log('Anchor targets, single preparation rule, scroll limits, interruption and cleanup passed.')
+const welcome=vm.runInNewContext(
+ part('const spring=','const byId=')+part('const welcomePool=','function lastWelcome')
+ +part('function topReveal','function settle')+'\n({welcomeTrio,topReveal})')
+let previous=[]
+for(let i=0;i<250;i++){
+ const next=welcome.welcomeTrio(previous)
+ assert.equal(new Set(next).size,3)
+ assert.ok(next.every(id=>cards[id]&&!previous.includes(id)&&![12,13,15,16].includes(id)))
+ previous=next
+}
+for(const [start,back] of [[0,-180],[.8,180]]){
+ const frames=welcome.topReveal(start,back)
+ assert.equal(frames[0].offset,start)
+ assert.equal(frames.at(-1).offset,1)
+ assert.ok(frames.every((f,i)=>!i||f.offset>frames[i-1].offset))
+ assert.ok(frames[0].transform.endsWith('rotateY('+back+'deg)'))
+ assert.ok(frames.at(-1).transform.endsWith('rotateY('+(back+180)+'deg)'))
+}
+// Resolve requests out of order, including after a close, a new pick and a retry.
+const plateUpdates=[],errors=[],waiting=[]
+const button={setAttribute(){this.busy=true},removeAttribute(){this.busy=false},closest(){return null}}
+const envView={
+ library:{open:true,querySelector:()=>null},readingBox:{open:true},isViewing:true,
+ filtered:[0,1,2,3],now:0,dealing:false,flight:null,redraw:null,bag:[],
+ $:()=>button,$$:()=>[],window:{addEventListener(){}},document:{addEventListener(){}},
+ reading:id=>plateUpdates.push(id),cardError:()=>errors.push('error'),primeDraw(){},draw:()=>7,
+ warm(id){
+  const entry={ready:false}
+  entry.promise=new Promise(resolve=>waiting.push(ok=>{entry.ready=ok;resolve(ok)}))
+  return entry
+ }
+}
+const actions=vm.runInNewContext(part('let pendingView=',"$('#next').onclick")
+ +part('let pendingDraw=','function primeDraw')+part('async function drawReady',"$('#another').onclick")
+ +'\n({step,cancelView,drawReady,cancelDraw})',envView)
+const first=actions.step(1),second=actions.step(1)
+assert.deepEqual(plateUpdates,[])
+waiting.pop()(true);await second
+waiting.pop()(true);await first
+assert.deepEqual(plateUpdates,[2])
+const closed=actions.step(-1)
+actions.cancelView()
+waiting.pop()(true);await closed
+assert.deepEqual(plateUpdates,[2])
+envView.library.open=envView.readingBox.open=false
+const pending=actions.drawReady(button)
+await actions.drawReady(button)
+assert.equal(waiting.length,1)
+actions.cancelDraw()
+assert.equal(button.busy,false)
+waiting.pop()(false);await pending
+assert.deepEqual(errors,[])
+const slot={dataset:{card:'29'},classList:{contains:()=>false}}
+const failed=actions.drawReady(button,slot)
+waiting.pop()(false);await failed
+assert.equal(errors.length,1)
+const retry=actions.drawReady(button,slot)
+waiting.pop()(true);await retry
+assert.deepEqual(plateUpdates,[2,29])
+assert.equal(button.busy,false)
+console.log('Hero rotations, flip endpoints, rapid paging, interrupted and duplicate draws, image failure and retry passed.')
+// Exercise the actual layout functions in the shipped page, including a tab refresh.
+const layoutScript=script.slice(script.indexOf('const pile='),script.indexOf('const byId='))
+ +script.slice(script.indexOf('const spreadKey='),script.indexOf('let fanned='))
+ +`\n({spreadAt,reseedFan})`
+const storage=new Map(), slots=Array.from({length:13},()=>({dataset:{}}))
+const loadLayout=(sessionStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)})=>
+ vm.runInNewContext(layoutScript,{all:Array.from({length:84},(_,i)=>i),sessionStorage,fan:{querySelectorAll:()=>slots}})
+const readHand=(layout,n=13)=>Array.from({length:n},(_,i)=>layout.spreadAt(i,n))
+const layout=loadLayout()
+for(let i=0;i<100;i++){
+ const original=readHand(layout)
+ assert.equal(new Set(original).size,13)
+ assert.deepEqual(readHand(layout,7),original.filter((_,k)=>k%2===0))
+ assert.deepEqual(readHand(loadLayout()),original)
+ layout.reseedFan()
+ assert.ok(original.every((id,k)=>slots[k].dataset.card!==id))
+ assert.deepEqual(slots.map(s=>s.dataset.card),readHand(layout))
+}
+const privateTab=loadLayout({getItem(){throw Error()},setItem(){throw Error()}})
+const fixed=readHand(privateTab)
+assert.deepEqual(readHand(privateTab),fixed)
+privateTab.reseedFan()
+assert.notDeepEqual(readHand(privateTab),fixed)
+console.log('Spread stays fixed on redraw, resize and reload. All positions change on shuffle.')
+assert.doesNotMatch(body,/--roses|spray-top|spray-foot|sessions\.webp|data-spread=|data-session-card|class="moons"|--gilt:|--cloth:/)
+const sessions=Array.from(body.matchAll(/<article class="service">([\s\S]*?)<\/article>/g),m=>m[1])
+assert.equal(sessions.length,3)
+for(const [i,session] of sessions.entries()){
+ assert.doesNotMatch(session,/<img\b/)
+ const [,type,name]=session.match(/<h3 class="lettering (ink-\w+)">([^<]+)<\/h3>/)
+ assert.equal(name,['Pathfinding Tarot','Birth Chart Insights','TarotScope'][i])
+ assert.ok(body.includes('.'+type+'{'),name)
+ assert.ok(session.includes('datetime="PT'+[45,45,60][i]+'M"'))
+ assert.ok(session.includes('href="#booking" class="bare" data-session="'+i+'"'))
+}
+const {eventAtScroll,eventOrbit}=vm.runInNewContext(part('function eventAtScroll','let frontEvent=')+'\n({eventAtScroll,eventOrbit})')
+for(const viewport of [900,720,1024,844,568,638,390]){
+ const span=Math.max(200,viewport*.44)
+ const path=Array.from({length:201},(_,n)=>eventAtScroll(span*(1-n/100),viewport))
+ assert.ok(path.every((position,n)=>Math.abs(position-n/100)<1e-6))
+ assert.equal(eventAtScroll(viewport,viewport),0)
+ assert.equal(eventAtScroll(-viewport,viewport),2)
+ for(const top of [-.5,0,.5])assert.equal(eventAtScroll(top,viewport),1)
+}
+assert.match(body,/\.e-stack img\{grid-area:.*scale\(var\(--scale,1\)\)/)
+// Sample the whole path in either direction. Layers may trade places only
+// when the two rotated card silhouettes no longer overlap horizontally.
+const radius=angle=>50*Math.cos(angle*Math.PI/180)+85*Math.abs(Math.sin(angle*Math.PI/180))
+const orbitStudy=readFileSync('content/orbits.html','utf8')
+const curves=vm.runInNewContext(orbitStudy.slice(orbitStudy.indexOf('const curves='),orbitStudy.indexOf('controls.orbit='))+'\ncurves')
+for(const path of ['carousel','halo','eight']){
+ let previous
+ for(let n=0;n<=3000;n++){
+  const cards=eventOrbit(n/1000,curves[path])
+  assert.ok(cards.flat().every(Number.isFinite))
+  if(n%1000===0)assert.equal(cards[n/1000%3][3],2000)
+  cards.forEach(([x,y,a,z,s],k)=>{
+   if(previous)assert.ok(Math.hypot(x-previous[k][0],y-previous[k][1])<.2)
+   for(let j=0;j<k;j++){
+    const [otherX,,otherAngle,otherZ,scale]=cards[j]
+    if(z===otherZ||previous&&(z-otherZ)*(previous[k][3]-previous[j][3])<0){
+     assert.ok(Math.abs(otherX-x)>radius(a)*s+radius(otherAngle)*scale,path+' layer change')
+    }
+   }
+  })
+  previous=cards
+ }
+}
+console.log('The carousel and both study alternatives swap layers only when clear.')
+// Exercise real hover and release frames. Interpolating card coordinates
+// independently would pull them off the ellipse or change their size.
+for(const animated of [true,false]){
+ const events=Array.from({length:3},()=>({classList:{toggle(){}}}))
+ const stack={children:events.map(()=>({style:{}}))}
+ const frame=vm.runInNewContext(part('function eventAtScroll','function syncEventArt')+
+  '\n(...args)=>{eventArt(...args);return {phase,frontEvent,displayedOrbit}}',
+  {events,stack,$:()=>null,motion:()=>animated,queueEventArt(){}})
+ const sample=(position,index,time)=>{
+  const {phase,frontEvent,displayedOrbit}=frame(position,index,time)
+  assert.equal(frontEvent,index<0?Math.round(position)%3:index)
+  displayedOrbit.forEach(([x,y,angle,depth,s],k)=>{
+   const theta=(k-phase)*2*Math.PI/3
+   const expected=[69*Math.sin(theta),12*Math.cos(theta)-3,9*Math.sin(theta),Math.round(1000*(1+Math.cos(theta))),.835+.155*Math.cos(theta)]
+   assert.ok([x,y,angle,depth,s].every((v,j)=>Math.abs(v-expected[j])<1e-8))
+   assert.ok(stack.children[k].style.cssText.includes('--scale:'+s))
+  })
+  return phase
+ }
+ const delta=(from,to)=>to-from-3*Math.round((to-from)/3)
+ let last=sample(0,-1,0)
+ for(let t=0;t<=3000;t+=10){
+  const index=t<200?-1:t<1000?2:t<1240?1:t<1440?0:t<2200?1:-1
+  const position=t<2200?0:(t-2200)/800*1.8
+  const phase=sample(position,index,t)
+  if(animated){
+   assert.ok(Math.abs(delta(last,phase))<.06,'continuous even during rapid retargeting')
+   if(t>200&&t<900)assert.ok(delta(last,phase)<=1e-8,'short way from Group classes to Weddings')
+  }else assert.equal(phase,index<0?position:index)
+  if(t===950)assert.equal(phase,2)
+  if(t===2190)assert.equal(phase,1)
+  last=phase
+ }
+ assert.equal(last,1.8)
+ assert.equal(sample(.3,-1,3100),.3)
+}
+console.log('Scroll, shortest hover arcs, interrupted turns, release during scroll and motion off passed.')
+for(const file of ['angela.jpg',...Object.keys(marks),...Array.from({length:85},(_,i)=>'cards/'+(i-1)+'.webp')]){
+ const original=readFileSync('content/'+file)
+ for(const prefix of [url,...variants.map(({folder})=>url+folder+'/')]){
+  const asset=await visit(prefix+file)
+  assert.equal(asset.status,200)
+  if(marks[file])assert.equal(asset.headers.get('content-type'),marks[file])
+  assert.deepEqual(Buffer.from(await asset.arrayBuffer()),original)
+ }
+}
+const data={requestId:'a'.repeat(32),name:'QA',email:'local@example.invalid',interest:'Wedding or party',message:'Local test'}
+const submit=(msg,settings)=>visit(url+'api/inquiries',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify(msg)},settings)
+assert.equal((await submit(data)).status,201)
+assert.equal((await submit(data)).status,201)
+assert.equal((await submit({...data,message:'new'})).status,422)
+assert.equal((await submit({...data,name:''})).status,422)
+assert.equal((await submit(data,{...env,DB:null})).status,503)
+assert.equal(db.prepare("SELECT count(*) AS n from preview_inquiries WHERE delivery='preview'").get().n,1)
+for(const {folder,id} of variants){
+ const booking=await visit(url+folder+'/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify({...data,requestId:id.repeat(32)})})
+ assert.equal(booking.status,201)
+ assert.equal((await booking.json()).preview,true)
+}
+assert.equal(db.prepare("SELECT count(*) AS n from preview_inquiries WHERE delivery='preview'").get().n,1+variants.length)
+console.log('Access, link normalization, 90 assets, session titles and booking links, script, noindex, DB save, duplicates and offline mode passed.')

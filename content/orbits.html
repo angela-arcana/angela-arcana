@@ -1,0 +1,180 @@
+<style>
+#events{padding-block:0;--journey:clamp(960px,165svh,2100px)}
+#events::after{display:block;content:"";height:var(--journey)}
+.orbit-pin{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column}
+.orbit-pin>.shell{width:100%;margin-block:auto;padding-block:clamp(20px,3.6svh,56px)}
+.orbit-options{background:var(--paper);color:var(--deep)}
+.orbit-options .shell{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.orbit-options h2{font:italic 26px/1.15 var(--serif);letter-spacing:-.03em}
+.orbit-options a{color:var(--oldgold);font-size:15px;text-underline-offset:.2em}
+.orbit-options a:hover{text-decoration:underline}
+.orbit-options fieldset{border:0;display:flex;gap:clamp(22px,3vw,54px)}
+.orbit-options label{position:relative;margin:0;display:flex;align-items:center;gap:.46em;min-height:44px;color:inherit;font:400 16px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;text-transform:none;cursor:pointer}
+.orbit-options input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.orbit-options label:has(:focus-visible){outline:2px solid var(--oldgold);outline-offset:2px}
+.orbit-options label:has(:checked),.orbit-options label:hover{color:var(--oldgold)}
+.orbit-options label:has(:checked)::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:currentColor}
+.orbit-options b{font:italic 1.25em/1 var(--serif);color:var(--oldgold)}
+#events .heading{padding-top:0;border:0;display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(24px,4svh,62px)}
+#orbit-controls{display:flex;align-items:center;gap:clamp(12px,1.4vw,24px);color:var(--gold);font-size:16px}
+#orbit-controls button{display:flex;align-items:center;gap:.45em;min-height:42px;min-width:4.2em}
+#orbit-controls button:hover{color:var(--paper)}
+#orbit-controls button::before{content:"";width:.64em;height:.72em;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+#orbit-controls button[data-playing]::before{clip-path:polygon(0 0,32% 0,32% 100%,68% 100%,68% 0,100% 0,100% 100%,0 100%)}
+#orbit-controls input{appearance:none;margin:0;border:0;padding:0;width:clamp(100px,12vw,205px);height:38px;cursor:ew-resize;background:linear-gradient(to right,var(--gold) var(--progress,0%),var(--rule) var(--progress,0%)) center/100% 2px no-repeat}
+#orbit-controls input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:var(--gold);border-radius:50%}
+#orbit-controls input::-moz-range-thumb{width:12px;height:12px;background:var(--gold);border:0;border-radius:50%}
+#orbit-controls span{display:inline-flex;align-items:center;gap:.55em;font-size:.91em;color:var(--paper);white-space:nowrap}
+#events .clients{margin-top:clamp(32px,5svh,86px)}
+@media(min-width:761px){
+ .orbit-pin>.shell{max-width:clamp(1060px,174svh,2100px)}
+ #events .heading h2{max-width:55%}
+ #events .event-stack{max-width:59svh}
+ #events .event{padding-block:clamp(14px,min(1.9vw,2.9svh),42px)}
+ #events .event:first-child{padding-top:0}
+ #events .event:last-child{padding-bottom:0}
+ #events .event h3{font-size:clamp(30px,min(3vw,5.1svh),62px)}
+ #events .event p{font-size:clamp(16px,min(1.38vw,2.44svh),27px)}
+}
+@media(max-width:960px){
+ .orbit-options h2{font-size:22px}
+ .orbit-options fieldset{gap:18px}
+ .orbit-options label,.orbit-options a,#orbit-controls{font-size:14px}
+ #orbit-controls{gap:10px}
+}
+@media(max-width:760px){
+ .orbit-options .shell{display:grid;grid-template-columns:1fr auto;gap:2px;padding-block:10px 6px}
+ .orbit-options fieldset{grid-area:2/1/3/-1;justify-content:space-between;gap:5px}
+ .orbit-options label{min-height:36px;gap:.32em}
+ .orbit-pin>.shell{padding-block:16px}
+ #events .heading{display:block;margin-bottom:12px}
+ #events .heading h2{max-width:100%;width:min(78%,300px)}
+ #orbit-controls{margin-top:8px;gap:14px}
+ #orbit-controls input{flex:1;min-width:0;width:auto}
+ #events .events-layout{gap:18px}
+ #events .event{padding-block:12px}
+ #events .event:first-child{padding-top:0}
+ #events .event:last-child{padding-bottom:0}
+ #events .event h3{font-size:27px}
+ #events .event p{font-size:15px;line-height:1.33}
+ #events .clients{margin-top:26px}
+ #events .clients strong{margin-top:.65em}
+}
+@media(max-width:760px) and (max-height:805px), (min-width:481px) and (max-width:760px){
+ #events .event p{display:none}
+ #events .event h3{margin-bottom:0}
+ #events .event-stack{width:min(76%,310px,38svh)}
+}
+@media(max-height:700px){
+ .orbit-pin>.shell{padding-block:12px}
+ #events .heading{margin-bottom:12px}
+ #events .clients{margin-top:17px}
+ #events .clients strong{margin-top:.5em}
+ #events .event h3{font-size:clamp(23px,4.6svh,30px)}
+ #events .event p{font-size:15px}
+}
+@media(max-height:585px){
+ .orbit-options .shell{min-height:48px}
+ #events .event p{display:none}
+ #events .event h3{margin-bottom:0}
+ #events .event{padding-block:10px}
+ #events .event-stack{max-width:54svh}
+ #events .clients strong{width:min(370px,100%)}
+}
+@media(min-width:510px) and (max-height:510px){
+ .orbit-options h2,.orbit-options a,#orbit-controls span{display:none}
+ .orbit-options .shell{display:flex;padding-block:0}
+ .orbit-options fieldset{width:100%;justify-content:space-around}
+ #events .heading{display:flex;margin-bottom:5px}
+ #events .heading h2{width:47%}
+ #orbit-controls{margin:0}
+ #orbit-controls input{width:19vw}
+ #events .events-layout{grid-template-columns:43% 1fr;gap:5%}
+ #events .event-stack{width:min(90%,52svh)}
+ #events .event h3{font-size:clamp(19px,2.8vw,27px)}
+ #events .clients{margin-top:8px}
+}
+</style>
+<div class="orbit-pin">
+ <div class="orbit-options"><div class="shell">
+  <h2>Orbit study</h2>
+  <fieldset aria-label="Orbit style">
+   <label><input type="radio" name="orbit" value="carousel" checked><b>A</b> Carousel</label>
+   <label><input type="radio" name="orbit" value="halo"><b>B</b> Halo</label>
+   <label><input type="radio" name="orbit" value="eight"><b>C</b> Figure eight</label>
+  </fieldset>
+  <a href="./#events">Full preview ↗</a>
+ </div></div>
+ <!--EVENTS-->
+</div>
+<script>
+(()=>{
+ const section=document.getElementById('events')
+ const pin=section.querySelector('.orbit-pin')
+ const controls=document.createElement('div')
+ controls.id='orbit-controls'
+ controls.innerHTML='<button type="button">Play</button><input type="range" min="0" max="1000" step="1" value="0" aria-label="Orbit progress"><span>Scroll to orbit <svg class="icon" aria-hidden="true"><use href="#down"/></svg></span>'
+ section.querySelector('.heading').append(controls)
+ const slider=controls.querySelector('input'),button=controls.querySelector('button')
+ const paths=section.querySelectorAll('input[name="orbit"]')
+ const selected=new URLSearchParams(location.search).get('path')
+ for(const choice of paths)if(choice.value===selected)choice.checked=true
+ const chosen=()=>section.querySelector('input[name="orbit"]:checked').value
+ const length=()=>Math.max(1,section.offsetHeight-pin.offsetHeight)
+ const read=()=>Math.max(0,Math.min(1,-section.getBoundingClientRect().top/length()))
+ function moveTo(progress){
+  window.scrollTo({top:window.scrollY+section.getBoundingClientRect().top+progress*length(),behavior:'instant'})
+ }
+ let playback=0
+ function pause(){
+  if(!playback)return
+  cancelAnimationFrame(playback)
+  playback=0
+  button.removeAttribute('data-playing')
+  button.textContent='Play'
+ }
+ button.onclick=()=>{
+  if(playback)return pause()
+  const start=read()>.995?0:read(),begin=performance.now()
+  button.setAttribute('data-playing','')
+  button.textContent='Pause'
+  function advance(now){
+   const next=Math.min(1,start+Math.max(0,now-begin)/9000)
+   moveTo(next)
+   if(next<1)playback=requestAnimationFrame(advance)
+   else pause()
+  }
+  playback=requestAnimationFrame(advance)
+ }
+ window.addEventListener('pagehide',pause)
+ window.addEventListener('wheel',pause,{passive:true})
+ for(const name of ['touchstart','keydown','pointerdown']){
+  window.addEventListener(name,e=>{
+   if(!button.contains(e.target)&&!e.target.closest?.('.orbit-options fieldset'))pause()
+  },{passive:true})
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ slider.oninput=()=>{pause();moveTo(slider.valueAsNumber/1000)}
+ for(const choice of paths)choice.onchange=()=>{
+  const url=new URL(location.href)
+  url.searchParams.set('path',choice.value)
+  history.replaceState(history.state,'',url)
+  controls.dispatchEvent(new Event('orbit-change'))
+ }
+ // Carousel uses the site's default curve.
+ const curves={
+  halo:(x,z,depth)=>[53*x,-28*z,10*x,depth,.69+.05*z],
+  eight:(x,z,depth)=>[69*x,28*x*z,-8*x,depth,.815+.14*z]
+ }
+ controls.orbit={
+  curve:()=>curves[chosen()],
+  position(){
+   const progress=read()
+   slider.value=Math.round(progress*1000)
+   slider.style.setProperty('--progress',progress*100+'%')
+   slider.setAttribute('aria-valuetext',Math.round(progress*100)+'%')
+   return progress*3
+  }
+ }
+})()
+</script>

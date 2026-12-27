@@ -1,0 +1,10 @@
+.vercel/
+.env*
+.openai/
+node_modules/
+dist/
+public/
+*.sqlite*
+*.db
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+/* Only the ARCANA wordmark gets the satin finish. */
+@media (forced-colors: none) {
+  .ink-arcana {
+    background-image: linear-gradient(113deg,
+      #e0b678 0%, #f1cf94 16%, #ffedc1 29%, #f2d39d 41%,
+      #deb476 57%, #efd09b 70%, #ffe9b9 82%, #e6be80 100%);
+  }
+}
