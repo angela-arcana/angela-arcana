@@ -1492,11 +1492,13 @@ $$('[data-library]').forEach(trigger=>trigger.onclick=event=>{
 if(location.hash==='#library')openLibrary()
 $('#see-all').onclick=()=>{readingBox.close();filter='All';openLibrary()}
 const stack=$('.e-stack'), events=$$('.event')
-const eventSection=$('#events')
-function eventAtScroll(top,viewport){
- // The Events anchor lands exactly on the middle stop at every screen size.
+const eventSection=$('#events'), eventStage=$('.event-stack')
+function eventAtScroll(top,viewport,stage){
+ // Hold the nearest frame only once the whole card stack is out of view.
+ if(stage.top>viewport)top-=stage.top-viewport
+ if(stage.bottom<0)top-=stage.bottom
  const span=Math.max(200,viewport*.44)
- return Math.abs(top)<=.5?1:1-Math.max(-1,Math.min(1,top/span))
+ return Math.abs(top)<=.5?1:1-top/span
 }
 // One unit is one card. Scroll, hover and focus all turn the same ring.
 function carouselPose(x,z,depth){
@@ -1515,7 +1517,7 @@ const orbitControls=$('#orbit-controls'), orbitDemo=orbitControls?.orbit
 let curve=orbitDemo?.curve(), displayedOrbit=null, blendFrom=null, blendStart=0
 function eventArt(position,direct=-1,time=0){
  const goal=direct>=0?direct:position
- const active=Math.round(goal)%events.length
+ const active=(Math.round(goal)%events.length+events.length)%events.length
  if(active!==frontEvent){
   frontEvent=active
   events.forEach((link,k)=>link.classList.toggle('is-current',k===active))
@@ -1565,7 +1567,7 @@ function syncEventArt(time){
  const box=eventSection.getBoundingClientRect()
  if(box.bottom<0||box.top>innerHeight)return
  const focused=events.findIndex(link=>link.matches(':focus-visible'))
- const position=orbitDemo?orbitDemo.position():eventAtScroll(box.top,innerHeight)
+ const position=orbitDemo?orbitDemo.position():eventAtScroll(box.top,innerHeight,eventStage.getBoundingClientRect())
  eventArt(motion()?position:Math.round(position),focused>=0?focused:hoverEvent,time)
 }
 function queueEventArt(){

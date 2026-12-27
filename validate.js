@@ -275,13 +275,15 @@ for(const [i,session] of sessions.entries()){
  assert.ok(session.includes('href="#booking" class="bare" data-session="'+i+'"'))
 }
 const {eventAtScroll,eventOrbit}=vm.runInNewContext(part('function eventAtScroll','let frontEvent=')+'\n({eventAtScroll,eventOrbit})')
-for(const viewport of [900,720,1024,844,568,638,390]){
+for(const [viewport,inset,height] of [[900,204,444],[720,190,396],[1024,182,256],[844,111,222],[568,105,169],[638,157,332],[390,124,260]]){
  const span=Math.max(200,viewport*.44)
- const path=Array.from({length:201},(_,n)=>eventAtScroll(span*(1-n/100),viewport))
- assert.ok(path.every((position,n)=>Math.abs(position-n/100)<1e-6))
- assert.equal(eventAtScroll(viewport,viewport),0)
- assert.equal(eventAtScroll(-viewport,viewport),2)
- for(const top of [-.5,0,.5])assert.equal(eventAtScroll(top,viewport),1)
+ const frame=top=>eventAtScroll(top,viewport,{top:top+inset,bottom:top+inset+height})
+ const enter=viewport-inset,exit=-inset-height
+ for(let top=enter;top>=exit;top--)assert.equal(frame(top),1-top/span)
+ assert.ok(frame(exit)>frame(exit+1),'still turning with one pixel left')
+ assert.equal(frame(exit-100),frame(exit))
+ assert.equal(frame(enter+100),frame(enter))
+ for(const top of [-.5,0,.5])assert.equal(frame(top),1)
 }
 assert.match(body,/\.e-stack img\{grid-area:.*scale\(var\(--scale,1\)\)/)
 // Sample the whole path in either direction. Layers may trade places only
@@ -318,7 +320,7 @@ for(const animated of [true,false]){
   {events,stack,$:()=>null,motion:()=>animated,queueEventArt(){}})
  const sample=(position,index,time)=>{
   const {phase,frontEvent,displayedOrbit}=frame(position,index,time)
-  assert.equal(frontEvent,index<0?Math.round(position)%3:index)
+  assert.equal(frontEvent,index<0?(Math.round(position)%3+3)%3:index)
   displayedOrbit.forEach(([x,y,angle,depth,s],k)=>{
    const theta=(k-phase)*2*Math.PI/3
    const expected=[69*Math.sin(theta),12*Math.cos(theta)-3,9*Math.sin(theta),Math.round(1000*(1+Math.cos(theta))),.835+.155*Math.cos(theta)]
@@ -343,8 +345,10 @@ for(const animated of [true,false]){
  }
  assert.equal(last,1.8)
  assert.equal(sample(.3,-1,3100),.3)
+ sample(-.9,-1,3200)
+ sample(3.2,-1,3300)
 }
-console.log('Scroll, shortest hover arcs, interrupted turns, release during scroll and motion off passed.')
+console.log('Full visible scroll range, shortest hover arcs, interrupted turns, release during scroll and motion off passed.')
 for(const file of ['angela.jpg',...Object.keys(marks),...Array.from({length:85},(_,i)=>'cards/'+(i-1)+'.webp')]){
  const original=readFileSync('content/'+file)
  for(const prefix of [url,...variants.map(({folder})=>url+folder+'/')]){
