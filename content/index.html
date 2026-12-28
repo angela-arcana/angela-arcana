@@ -154,11 +154,11 @@ figcaption{display:flex;justify-content:space-between;border-bottom:1px solid cu
 .voice{padding-right:5%}
 .voice .eyebrow{display:flex;align-items:center;gap:.64em}
 .voice blockquote{font:italic clamp(35px,3.5vw,74px)/1.04 var(--serif);color:var(--blue);letter-spacing:-.048em;margin: .7em 0}
-.voice p:not(.eyebrow),.events-list p:not(.clients),.terms p{max-width:51ch;font-size:clamp(17px,1.38vw,27px);line-height:1.39}
+.voice p:not(.eyebrow),.events-list p:not(.clients){max-width:51ch;font-size:clamp(17px,1.38vw,27px);line-height:1.39}
 .voice p+p{margin-top:.8em}
 .voice a{margin-top:1.3em;color:var(--blue);border-bottom:1px solid}
 .voice a::after{content:none}
-.events-layout,.booking-inner{display:grid;grid-template-columns:43% 1fr;align-items:center;gap:7%}
+.events-layout{display:grid;grid-template-columns:43% 1fr;align-items:center;gap:7%}
 .event-stack{position:relative;display:grid;place-items:center;aspect-ratio:1.15;width:89%;margin-inline:auto;perspective:1200px}
 .orbit{position:absolute;width:100%;aspect-ratio:1.7;border-radius:50%;border:1px solid #faf5eb88;transform:rotate(-27deg)}
 .orbit::before{content:"✦";font-size:2em;position:absolute;bottom:8%;left:13%}
@@ -190,40 +190,18 @@ summary::after{content:"+";position:absolute;right:.1em;font-size:1.18em;transit
 details[open] summary,summary:hover{color:var(--blue)}
 details[open] summary::after{transform:rotate(45deg)}
 details p{max-width:62ch;margin:0 6% 1.7em 10%;font-size:clamp(17px,1.3vw,26px)}
-.booking-inner{gap:10%;grid-template-columns:45% 1fr;align-items:start}
-
-.contact,.terms,.contact-pair label,#inquiry-fields{min-width:0}
-#inquiry-fields{border:0}
-.contact-pair{display:grid;grid-template-columns:1fr 1.28fr;gap:clamp(16px,2.2vw,45px)}
-.contact label{display:block;font-size:clamp(13px,.95vw,18px);line-height:1.25;text-transform:uppercase;letter-spacing:.035em}
-#inquiry-fields>label{margin-top:clamp(25px,2.3vw,44px)}
-.contact select,.contact input,.contact textarea{display:block;width:100%;font:400 clamp(18px,1.42vw,28px)/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.022em;color:var(--paper);background:none;border:none;border-bottom:1px solid #faf5ebad;padding:.52em 0 .56em;border-radius:0;text-transform:none}
-.contact input::placeholder,.contact textarea::placeholder{color:#faf5ebc4;opacity:1}
-.contact input:focus,.contact textarea:focus,.contact select:focus{outline:none;box-shadow:0 2px 0 var(--paper);border-color:var(--paper)}
-.contact :is(input,textarea)::selection{color:var(--blue);background:var(--paper)}
-.contact textarea{resize:vertical;min-height:6.15em}
-.contact select{appearance:none;padding-right:1.5em;background:linear-gradient(45deg,transparent 44%,var(--paper) 45% 57%,transparent 58%) right 12px center/10px 10px no-repeat,linear-gradient(-45deg,transparent 44%,var(--paper) 45% 57%,transparent 58%) right 3px center/10px 10px no-repeat}
 option{color:var(--ink);background:var(--paper)}
-.contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:1.6em}
 .contact-actions button:disabled{cursor:default}
 #inquiry[aria-busy] button{cursor:wait}
 #inquiry button:focus-visible{outline-color:var(--paper)}
 #offline-note,#contact-error:not(:empty){margin-top:1em;max-width:44ch}
-#offline-note a,.contact-social,#new-inquiry{text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px}
+#offline-note a,#new-inquiry{text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px}
 #offline-note .icon{display:inline;width:.85em}
-.contact-social{margin-top:1.6em}
-.contact-social::after,#new-inquiry::after{display:none}
+#new-inquiry::after{display:none}
 #receipt h3{font:italic clamp(42px,4.6vw,78px)/1 var(--serif);letter-spacing:-.045em;outline:none}
 #receipt p{margin:1em 0 .55em;max-width:34ch;font-size:clamp(19px,1.6vw,30px)}
 #receipt small{display:block;margin-bottom:1em;letter-spacing:.05em;text-transform:uppercase}
-@media(max-width:490px),(min-width:761px) and (max-width:930px){.contact-pair{grid-template-columns:1fr;gap:25px}}
-@media(forced-colors:active){.contact select{appearance:auto}}
-.terms p{padding-left:2em;position:relative;text-wrap:pretty}
-.terms b{position:absolute;top:0;left:0}
-.terms p+p{margin-top:1.25em}
-/* Leave room to align the last anchor even when the whole form fits on screen. */
 :root{--footer-height:88px}
-.booking{min-height:min(1000px,100svh - var(--footer-height) - 1px);align-content:center}
 footer .shell{min-height:var(--footer-height);padding-block:18px}
 footer .bare svg.down{rotate:180deg}
 
@@ -327,7 +305,7 @@ h1{gap:1.44vw}
 .fan-slot{width:27%}
 .fan-actions{gap:11px;margin-top:24px}
 .fan-actions button{font-size:15px;padding:.94em 1.3em}
-.bio,.events-layout,.booking-inner{grid-template-columns:1fr;gap:32px}
+.bio,.events-layout{grid-template-columns:1fr;gap:32px}
 .bio figure{width:min(90%,450px);margin:auto}
 .voice p,.voice a{font-size:17px}
 .voice .eyebrow{font-size:11.35px}
@@ -338,9 +316,6 @@ h1{gap:1.44vw}
 summary{font-size:19px;line-height:1.2;padding-block:1.17em}
 summary:before{flex-basis:13%}
 details p{margin-left:13%;margin-top:-.2em;font-size:16px}
-.booking-inner select{font-size:19px}
-.terms p{font-size:16px}
-label{margin-top:2em}
 :root{--footer-height:80px}
 footer .shell{font-size:15px}
 dialog{border-radius:18px}
@@ -457,7 +432,6 @@ dialog .round:focus-visible{outline:2px solid var(--blue);outline-offset:3px;box
 .feature.prelude .sky i{transform:scale(0)}
 .answer{min-width:0}
 .go-book:focus-visible{outline-offset:2px}
-.contact-pair label{margin-top:0}
 button[aria-busy=true]{cursor:progress}
 .draw-error{color:inherit;font-size:15px;margin-block:8px;display:block}
 .stage>.draw-error{position:absolute;bottom:0;left:0}
@@ -477,10 +451,10 @@ html{scrollbar-gutter:stable}
 :is(.cover,.table,.booking,.dark,.paper)::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--grain);opacity:.49;mix-blend-mode:soft-light}
 .paper::before{mix-blend-mode:multiply;opacity:.32}
 .paper{background:#fbf5e9}
-header,.rail,.dark .heading,.booking .heading{border-color:var(--rule)}
+header,.rail,.dark .heading{border-color:var(--rule)}
 .emblem svg,.sky,.orbit,.small-line a,.small-line b,.small-line svg,nav a:hover,.rail b,.rail .icon,
-.terms b,.event .rise,.clients b,.dark .heading .icon,.booking .heading .icon,.contact-social .icon,.actions .down,footer svg{color:var(--gold)}
-.emblem span,.eyebrow,.rail>span,.clients span,.small-line>span,.contact label{letter-spacing:.085em}
+.event .rise,.clients b,.dark .heading .icon,.actions .down,footer svg{color:var(--gold)}
+.emblem span,.eyebrow,.rail>span,.clients span,.small-line>span{letter-spacing:.085em}
 .emblem span,.small-line>span,.rail>span,.clients span{font-size:clamp(11px,.84vw,16px)}
 .emblem svg{width:clamp(50px,4.25vw,78px)}
 .book,.outline{color:var(--gold);box-shadow:inset 0 0 0 1px currentColor}
@@ -523,10 +497,7 @@ figcaption,.event,details{border-color:var(--paper-rule)}
 .event{border-color:var(--rule)}
 .orbit{border-color:var(--gold)}
 .lib-card img{box-shadow:0 0 0 1px #c2a47b,0 2px 1px #9c7244,0 6px 14px #291e171c}
-.booking .heading{border-color:var(--rule)}
-.contact label,.contact-social,.clients span,footer .bare{color:var(--gold)}
-.contact select,.contact input,.contact textarea{border-color:#e1c08fad}
-.contact input:focus,.contact textarea:focus,.contact select:focus{border-color:var(--gold);box-shadow:0 1px 0 var(--gold)}
+.clients span{color:var(--gold)}
 footer{border-top:1px solid var(--rule)}
 dialog::backdrop{background:#070f21ce}
 .paper-read,.library{background-color:var(--paper)}
@@ -566,6 +537,115 @@ dialog::backdrop{background:#070f21ce}
 @media(max-width:365px){.rail>span{font-size:9px}.rail .bare{font-size:12px}.small-line>span{letter-spacing:.02em}.voice .eyebrow{font-size:9.5px}}
 @media(forced-colors:active){.lettering{forced-color-adjust:none;background:CanvasText!important}}
 
+
+/* Booking */
+section.booking{--accent:var(--gold);--line:var(--rule);--quiet:#d5cbbf;--fg:var(--paper);--book-ease:cubic-bezier(.16,1,.3,1);--form-size:clamp(18px,1.29vw,22px);padding:clamp(40px,6.2svh,84px) clamp(20px,3.15vw,70px);min-height:clamp(580px,100svh - var(--footer-height),950px);overflow-anchor:none}
+.booking-flow{width:min(100%,580px);margin-inline:auto}
+.booking-flow ::selection{color:var(--deep);background:var(--accent)}
+.booking-flow :is(button,a,summary,select):focus-visible,footer.site-footer a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#inquiry-fields{display:flex;flex-direction:column;align-items:stretch;min-width:0;border:0;gap:clamp(19px,2.6svh,28px)}
+.booking-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:clamp(28px,4.2svh,46px)}
+.booking-head #booking-title{width:87%;color:var(--fg);margin:0;min-width:0}
+/* Use the same 7227 by 700 lettering box and baseline as Book a Reading. */
+.ink-book[data-caption="PLAN AN EVENT"]{--art:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01NSAtNjc4IDcyMjcgNzAwIj48cGF0aCBkPSJNNTc1IC01MTRDNTc1IC01OTMgNTIxIC02NTcgMzgxIC02NTdIMTEwTDEwOSAtNjUzQzExNyAtNjUyIDEzNSAtNjQ5IDE0NiAtNjQ0QzE3MCAtNjMzIDE4MiAtNjIwIDE4MiAtNTkyQzE4MiAtNTY4IDE3MiAtNTI0IDE1MyAtNDQ4TDk4IC0yMjdDODAgLTE1NiA2MiAtOTIgNDEgLTU1QzI4IC0zMiA1IC0xOCAtMTcgLTExQy0yNyAtOCAtMzYgLTYgLTQ1IC01TC00NyAwSDIzNUwyMzcgLTVDMjI5IC02IDIxMSAtOCAyMDAgLTEzQzE3NiAtMjQgMTY0IC0zOCAxNjQgLTY2QzE2NCAtOTAgMTc0IC0xNDEgMTkzIC0yMTdMMjE2IC0zMDhIMjc1QzM3MCAtMzA4IDQxNiAtMzIzIDQ1NiAtMzQzQzUzMCAtMzgxIDU3NSAtNDQwIDU3NSAtNTE0Wk00NzIgLTU0OUM0NzIgLTQ4NSA0NDMgLTQwNyA0MDggLTM3MkMzODUgLTM0OSAzNDQgLTMyNCAyNzkgLTMyNEgyMjBMMjcwIC01MjRDMjgxIC01NjcgMjg5IC01OTggMzA0IC02MTZDMzIxIC02MzYgMzM4IC02NDEgMzY2IC02NDFIMzgwQzQ0NSAtNjQxIDQ3MiAtNjAxIDQ3MiAtNTQ5Wk0xMDUzIC0yMDFIMTA0OEMxMDI1IC0xNjEgOTc4IC0xMTUgOTI3IC03M0M4OTggLTQ5IDg0NCAtMTcgNzg4IC0xN0g3NzRDNzQ0IC0xNyA3MjMgLTIzIDcxMiAtMzZDNzAzIC00NiA2OTkgLTYwIDY5OSAtNzlDNjk5IC0xMDMgNzA1IC0xMzMgNzE5IC0xODhMNzc5IC00MjlDNzk3IC01MDAgODExIC01NjMgODMyIC02MDBDODQ1IC02MjMgODcyIC02MzkgODk0IC02NDZDOTA0IC02NDkgOTIwIC02NTEgOTI5IC02NTJMOTMxIC02NTdINjQyTDY0MCAtNjUyQzY0OCAtNjUxIDY2NiAtNjQ5IDY3NyAtNjQ0QzcwMSAtNjMzIDcxMyAtNjE5IDcxMyAtNTkxQzcxMyAtNTY3IDcwMyAtNTE2IDY4NCAtNDQwTDYzMSAtMjI4QzYxMyAtMTU3IDU5NiAtOTMgNTc1IC01NkM1NjIgLTMzIDUzOSAtMTkgNTE3IC0xMkM1MDcgLTkgNDkwIC02IDQ4MSAtNUw0ODAgMEg5ODBaTTE2MjMgLTY1N0gxNTc5TDExMjUgLTEzMUMxMDkzIC05NCAxMDQyIC0zOSA5OTQgLTE2Qzk4MSAtMTAgOTY4IC03IDk1NiAtNUw5NTUgMEgxMjA2TDEyMDcgLTVDMTE4MyAtNyAxMTcwIC0xMSAxMTU0IC0yMEMxMTM4IC0yOSAxMTMxIC00OSAxMTMxIC02NkMxMTMxIC05MiAxMTQ0IC0xMTggMTE2MiAtMTQwTDEyNTUgLTI1MkgxNDI1TDE0MTkgLTIyOEMxNDAxIC0xNTcgMTM4NCAtOTMgMTM2MyAtNTZDMTM1MCAtMzMgMTMyNyAtMTggMTMwNSAtMTFDMTI5NSAtOCAxMjg1IC02IDEyNzYgLTVMMTI3NSAwSDE1NTdMMTU1OCAtNUMxNTUwIC02IDE1MzIgLTkgMTUyMSAtMTRDMTQ5NyAtMjUgMTQ4NSAtMzggMTQ4NSAtNjZDMTQ4NSAtOTAgMTQ5NiAtMTQyIDE1MTUgLTIxOFpNMTQ5NCAtNTI3IDE0MjggLTI2OEgxMjcwTDE0ODkgLTUyN1pNMjMyMSAtNjU3SDIxMTFMMjExMCAtNjUyQzIxMjQgLTY1MSAyMTQwIC02NDkgMjE0OSAtNjQ1QzIxNzMgLTYzNSAyMTkwIC02MTQgMjE5MCAtNTgyQzIxOTAgLTU2NCAyMTg1IC01MjMgMjE3MiAtNDcxTDIwOTcgLTE2N0gyMDk1TDE4NzkgLTY1N0gxNzExTDE3MTAgLTY1MkMxNzE4IC02NTEgMTczOCAtNjQ3IDE3NDcgLTY0NEMxNzc1IC02MzMgMTc5OCAtNjAyIDE3OTggLTU3NUMxNzk4IC01NDQgMTc5NCAtNTIwIDE3NzggLTQ1NEwxNzA4IC0xNzRDMTY5MyAtMTExIDE2NjkgLTY3IDE2NTUgLTQ5QzE2NDAgLTI5IDE2MjIgLTE2IDE2MDQgLTExQzE1OTMgLTggMTU3OCAtNiAxNTY5IC01TDE1NjggMEgxNzg2TDE3ODcgLTVDMTc3MyAtNiAxNzU5IC04IDE3NDkgLTExQzE3MjYgLTE4IDE3MTMgLTM4IDE3MTMgLTczQzE3MTMgLTkyIDE3MTggLTEzNiAxNzI3IC0xNzJMMTgxMyAtNTE4SDE4MTdMMjA1NyA4SDIwNzFMMjE5NCAtNDg1QzIyMTIgLTU1NSAyMjI5IC01OTQgMjI0MSAtNjEwQzIyNTYgLTYzMSAyMjc0IC02NDEgMjI5MCAtNjQ2QzIzMDEgLTY1MCAyMzEyIC02NTAgMjMxOSAtNjUyWk0yOTg0IC02NTdIMjk0MEwyNDg2IC0xMzFDMjQ1NCAtOTQgMjQwMyAtMzkgMjM1NSAtMTZDMjM0MiAtMTAgMjMyOSAtNyAyMzE3IC01TDIzMTYgMEgyNTY3TDI1NjggLTVDMjU0NCAtNyAyNTMxIC0xMSAyNTE1IC0yMEMyNDk5IC0yOSAyNDkyIC00OSAyNDkyIC02NkMyNDkyIC05MiAyNTA1IC0xMTggMjUyMyAtMTQwTDI2MTYgLTI1MkgyNzg2TDI3ODAgLTIyOEMyNzYyIC0xNTcgMjc0NSAtOTMgMjcyNCAtNTZDMjcxMSAtMzMgMjY4OCAtMTggMjY2NiAtMTFDMjY1NiAtOCAyNjQ2IC02IDI2MzcgLTVMMjYzNiAwSDI5MThMMjkxOSAtNUMyOTExIC02IDI4OTMgLTkgMjg4MiAtMTRDMjg1OCAtMjUgMjg0NiAtMzggMjg0NiAtNjZDMjg0NiAtOTAgMjg1NyAtMTQyIDI4NzYgLTIxOFpNMjg1NSAtNTI3IDI3ODkgLTI2OEgyNjMxTDI4NTAgLTUyN1pNMzY4MiAtNjU3SDM0NzJMMzQ3MSAtNjUyQzM0ODUgLTY1MSAzNTAxIC02NDkgMzUxMCAtNjQ1QzM1MzQgLTYzNSAzNTUxIC02MTQgMzU1MSAtNTgyQzM1NTEgLTU2NCAzNTQ2IC01MjMgMzUzMyAtNDcxTDM0NTggLTE2N0gzNDU2TDMyNDAgLTY1N0gzMDcyTDMwNzEgLTY1MkMzMDc5IC02NTEgMzA5OSAtNjQ3IDMxMDggLTY0NEMzMTM2IC02MzMgMzE1OSAtNjAyIDMxNTkgLTU3NUMzMTU5IC01NDQgMzE1NSAtNTIwIDMxMzkgLTQ1NEwzMDY5IC0xNzRDMzA1NCAtMTExIDMwMzAgLTY3IDMwMTYgLTQ5QzMwMDEgLTI5IDI5ODMgLTE2IDI5NjUgLTExQzI5NTQgLTggMjkzOSAtNiAyOTMwIC01TDI5MjkgMEgzMTQ3TDMxNDggLTVDMzEzNCAtNiAzMTIwIC04IDMxMTAgLTExQzMwODcgLTE4IDMwNzQgLTM4IDMwNzQgLTczQzMwNzQgLTkyIDMwNzkgLTEzNiAzMDg4IC0xNzJMMzE3NCAtNTE4SDMxNzhMMzQxOCA4SDM0MzJMMzU1NSAtNDg1QzM1NzMgLTU1NSAzNTkwIC01OTQgMzYwMiAtNjEwQzM2MTcgLTYzMSAzNjM1IC02NDEgMzY1MSAtNjQ2QzM2NjIgLTY1MCAzNjczIC02NTAgMzY4MCAtNjUyWk00MzUzIC02NTdIMzkxNEwzOTEzIC02NTJDMzkyMSAtNjUxIDM5MzkgLTY0OSAzOTUwIC02NDRDMzk3NCAtNjMzIDM5ODYgLTYxOSAzOTg2IC01OTFDMzk4NiAtNTY3IDM5NzYgLTUyNCAzOTU3IC00NDhMMzkwMiAtMjI4QzM4ODQgLTE1NyAzODY2IC05MyAzODQ1IC01NkMzODMyIC0zMyAzODA5IC0xOCAzNzg3IC0xMUMzNzc3IC04IDM3NjEgLTYgMzc1MiAtNUwzNzUwIDBINDI1MEw0MzIzIC0yMDlINDMxNkM0MjkzIC0xNjkgNDI0OCAtMTE0IDQxOTcgLTcyQzQxNjggLTQ4IDQxMTQgLTE2IDQwNTggLTE2SDQwNDRDMzk5NyAtMTYgMzk3MCAtMzAgMzk3MCAtNzlDMzk3MCAtMTAzIDM5NzYgLTEzMiAzOTkwIC0xODdMNDAyNyAtMzMzSDQwNTZDNDExMyAtMzMzIDQxMzUgLTMxOSA0MTQ3IC0zMDNDNDE2MyAtMjgyIDQxNjYgLTIzMyA0MTYxIC0yMDFINDE2N0w0MjM3IC00NzlINDIzMUM0MjIwIC00NDcgNDE5MiAtMzk5IDQxNjIgLTM3M0M0MTM5IC0zNTMgNDExMSAtMzQ5IDQwNTQgLTM0OUg0MDMxTDQwNzQgLTUyM0M0MDkwIC01ODggNDExOSAtNjQxIDQxOTIgLTY0MUg0MjAzQzQyNTcgLTY0MSA0Mjg2IC02MTQgNDI5OCAtNTk2QzQzMjEgLTU2MCA0MzM3IC01MTcgNDM0NCAtNDY2SDQzNTBaTTUwMjcgLTY1N0g0NzgzTDQ3ODIgLTY1MkM0ODA2IC02NTAgNDgxOSAtNjQ2IDQ4MzUgLTYzN0M0ODUxIC02MjggNDg2MSAtNjA4IDQ4NjEgLTU5MUM0ODYxIC01NjggNDg1MSAtNTQzIDQ4MjkgLTUxN0w0NDg2IC0xMDhINDQ4Mkw0NTU5IC00MjlDNDU3NyAtNTAwIDQ1OTQgLTU2NCA0NjE1IC02MDFDNDYyOCAtNjI0IDQ2NTEgLTYzOSA0NjczIC02NDZDNDY4MyAtNjQ5IDQ2OTMgLTY1MSA0NzAyIC02NTJMNDcwMyAtNjU3SDQ0MjFMNDQyMCAtNjUyQzQ0MjggLTY1MSA0NDQ2IC02NDggNDQ1NyAtNjQzQzQ0ODEgLTYzMiA0NDkzIC02MTkgNDQ5MyAtNTkxQzQ0OTMgLTU2NyA0NDgzIC01MTUgNDQ2NCAtNDM5TDQzNTUgMEg0NDEzTDQ4NTcgLTUyNUM0OTAxIC01NzggNDk0MCAtNjE4IDQ5ODggLTY0MUM1MDAxIC02NDcgNTAxNCAtNjUwIDUwMjYgLTY1MlpNNTQyNSAtNjU3SDQ5ODZMNDk4NSAtNjUyQzQ5OTMgLTY1MSA1MDExIC02NDkgNTAyMiAtNjQ0QzUwNDYgLTYzMyA1MDU4IC02MTkgNTA1OCAtNTkxQzUwNTggLTU2NyA1MDQ4IC01MjQgNTAyOSAtNDQ4TDQ5NzQgLTIyOEM0OTU2IC0xNTcgNDkzOCAtOTMgNDkxNyAtNTZDNDkwNCAtMzMgNDg4MSAtMTggNDg1OSAtMTFDNDg0OSAtOCA0ODMzIC02IDQ4MjQgLTVMNDgyMiAwSDUzMjJMNTM5NSAtMjA5SDUzODhDNTM2NSAtMTY5IDUzMjAgLTExNCA1MjY5IC03MkM1MjQwIC00OCA1MTg2IC0xNiA1MTMwIC0xNkg1MTE2QzUwNjkgLTE2IDUwNDIgLTMwIDUwNDIgLTc5QzUwNDIgLTEwMyA1MDQ4IC0xMzIgNTA2MiAtMTg3TDUwOTkgLTMzM0g1MTI4QzUxODUgLTMzMyA1MjA3IC0zMTkgNTIxOSAtMzAzQzUyMzUgLTI4MiA1MjM4IC0yMzMgNTIzMyAtMjAxSDUyMzlMNTMwOSAtNDc5SDUzMDNDNTI5MiAtNDQ3IDUyNjQgLTM5OSA1MjM0IC0zNzNDNTIxMSAtMzUzIDUxODMgLTM0OSA1MTI2IC0zNDlINTEwM0w1MTQ2IC01MjNDNTE2MiAtNTg4IDUxOTEgLTY0MSA1MjY0IC02NDFINTI3NUM1MzI5IC02NDEgNTM1OCAtNjE0IDUzNzAgLTU5NkM1MzkzIC01NjAgNTQwOSAtNTE3IDU0MTYgLTQ2Nkg1NDIyWk02MTIzIC02NTdINTkxM0w1OTEyIC02NTJDNTkyNiAtNjUxIDU5NDIgLTY0OSA1OTUxIC02NDVDNTk3NSAtNjM1IDU5OTIgLTYxNCA1OTkyIC01ODJDNTk5MiAtNTY0IDU5ODcgLTUyMyA1OTc0IC00NzFMNTg5OSAtMTY3SDU4OTdMNTY4MSAtNjU3SDU1MTNMNTUxMiAtNjUyQzU1MjAgLTY1MSA1NTQwIC02NDcgNTU0OSAtNjQ0QzU1NzcgLTYzMyA1NjAwIC02MDIgNTYwMCAtNTc1QzU2MDAgLTU0NCA1NTk2IC01MjAgNTU4MCAtNDU0TDU1MTAgLTE3NEM1NDk1IC0xMTEgNTQ3MSAtNjcgNTQ1NyAtNDlDNTQ0MiAtMjkgNTQyNCAtMTYgNTQwNiAtMTFDNTM5NSAtOCA1MzgwIC02IDUzNzEgLTVMNTM3MCAwSDU1ODhMNTU4OSAtNUM1NTc1IC02IDU1NjEgLTggNTU1MSAtMTFDNTUyOCAtMTggNTUxNSAtMzggNTUxNSAtNzNDNTUxNSAtOTIgNTUyMCAtMTM2IDU1MjkgLTE3Mkw1NjE1IC01MThINTYxOUw1ODU5IDhINTg3M0w1OTk2IC00ODVDNjAxNCAtNTU1IDYwMzEgLTU5NCA2MDQzIC02MTBDNjA1OCAtNjMxIDYwNzYgLTY0MSA2MDkyIC02NDZDNjEwMyAtNjUwIDYxMTQgLTY1MCA2MTIxIC02NTJaTTY2NDYgLTY1N0g2MTI4TDYwNjYgLTQ3MUg2MDczQzYxMDEgLTUwNyA2MTM4IC01NTggNjE4MSAtNTkzQzYyMTkgLTYyNCA2MjYyIC02NDEgNjMwNyAtNjQxSDYzMzZMNjIzMyAtMjI4QzYyMTUgLTE1NyA2MTk3IC05MiA2MTc2IC01NUM2MTYzIC0zMiA2MTQxIC0xOCA2MTE5IC0xMUM2MTA5IC04IDYwOTIgLTYgNjA4MyAtNUw2MDgyIDBINjM3MEw2MzcyIC01QzYzNjQgLTYgNjM0NiAtOCA2MzM1IC0xM0M2MzExIC0yNCA2Mjk5IC0zOCA2Mjk5IC02NkM2Mjk5IC05MCA2MzA5IC0xNDIgNjMyOCAtMjE4TDY0MzMgLTY0MUg2NDU3QzY1MDcgLTY0MSA2NTQyIC02MjUgNjU3MSAtNTk0QzY2MDcgLTU1NSA2NjEzIC01MDcgNjYyMSAtNDcxSDY2MjhaIi8+PC9zdmc+")}
+.ink-book[data-caption="PLAN A CLASS"]{--art:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01NSAtNjc4IDcyMjcgNzAwIj48cGF0aCBkPSJNNTc1IC01MTRDNTc1IC01OTMgNTIxIC02NTcgMzgxIC02NTdIMTEwTDEwOSAtNjUzQzExNyAtNjUyIDEzNSAtNjQ5IDE0NiAtNjQ0QzE3MCAtNjMzIDE4MiAtNjIwIDE4MiAtNTkyQzE4MiAtNTY4IDE3MiAtNTI0IDE1MyAtNDQ4TDk4IC0yMjdDODAgLTE1NiA2MiAtOTIgNDEgLTU1QzI4IC0zMiA1IC0xOCAtMTcgLTExQy0yNyAtOCAtMzYgLTYgLTQ1IC01TC00NyAwSDIzNUwyMzcgLTVDMjI5IC02IDIxMSAtOCAyMDAgLTEzQzE3NiAtMjQgMTY0IC0zOCAxNjQgLTY2QzE2NCAtOTAgMTc0IC0xNDEgMTkzIC0yMTdMMjE2IC0zMDhIMjc1QzM3MCAtMzA4IDQxNiAtMzIzIDQ1NiAtMzQzQzUzMCAtMzgxIDU3NSAtNDQwIDU3NSAtNTE0Wk00NzIgLTU0OUM0NzIgLTQ4NSA0NDMgLTQwNyA0MDggLTM3MkMzODUgLTM0OSAzNDQgLTMyNCAyNzkgLTMyNEgyMjBMMjcwIC01MjRDMjgxIC01NjcgMjg5IC01OTggMzA0IC02MTZDMzIxIC02MzYgMzM4IC02NDEgMzY2IC02NDFIMzgwQzQ0NSAtNjQxIDQ3MiAtNjAxIDQ3MiAtNTQ5Wk0xMDUzIC0yMDFIMTA0OEMxMDI1IC0xNjEgOTc4IC0xMTUgOTI3IC03M0M4OTggLTQ5IDg0NCAtMTcgNzg4IC0xN0g3NzRDNzQ0IC0xNyA3MjMgLTIzIDcxMiAtMzZDNzAzIC00NiA2OTkgLTYwIDY5OSAtNzlDNjk5IC0xMDMgNzA1IC0xMzMgNzE5IC0xODhMNzc5IC00MjlDNzk3IC01MDAgODExIC01NjMgODMyIC02MDBDODQ1IC02MjMgODcyIC02MzkgODk0IC02NDZDOTA0IC02NDkgOTIwIC02NTEgOTI5IC02NTJMOTMxIC02NTdINjQyTDY0MCAtNjUyQzY0OCAtNjUxIDY2NiAtNjQ5IDY3NyAtNjQ0QzcwMSAtNjMzIDcxMyAtNjE5IDcxMyAtNTkxQzcxMyAtNTY3IDcwMyAtNTE2IDY4NCAtNDQwTDYzMSAtMjI4QzYxMyAtMTU3IDU5NiAtOTMgNTc1IC01NkM1NjIgLTMzIDUzOSAtMTkgNTE3IC0xMkM1MDcgLTkgNDkwIC02IDQ4MSAtNUw0ODAgMEg5ODBaTTE2MjMgLTY1N0gxNTc5TDExMjUgLTEzMUMxMDkzIC05NCAxMDQyIC0zOSA5OTQgLTE2Qzk4MSAtMTAgOTY4IC03IDk1NiAtNUw5NTUgMEgxMjA2TDEyMDcgLTVDMTE4MyAtNyAxMTcwIC0xMSAxMTU0IC0yMEMxMTM4IC0yOSAxMTMxIC00OSAxMTMxIC02NkMxMTMxIC05MiAxMTQ0IC0xMTggMTE2MiAtMTQwTDEyNTUgLTI1MkgxNDI1TDE0MTkgLTIyOEMxNDAxIC0xNTcgMTM4NCAtOTMgMTM2MyAtNTZDMTM1MCAtMzMgMTMyNyAtMTggMTMwNSAtMTFDMTI5NSAtOCAxMjg1IC02IDEyNzYgLTVMMTI3NSAwSDE1NTdMMTU1OCAtNUMxNTUwIC02IDE1MzIgLTkgMTUyMSAtMTRDMTQ5NyAtMjUgMTQ4NSAtMzggMTQ4NSAtNjZDMTQ4NSAtOTAgMTQ5NiAtMTQyIDE1MTUgLTIxOFpNMTQ5NCAtNTI3IDE0MjggLTI2OEgxMjcwTDE0ODkgLTUyN1pNMjMyMSAtNjU3SDIxMTFMMjExMCAtNjUyQzIxMjQgLTY1MSAyMTQwIC02NDkgMjE0OSAtNjQ1QzIxNzMgLTYzNSAyMTkwIC02MTQgMjE5MCAtNTgyQzIxOTAgLTU2NCAyMTg1IC01MjMgMjE3MiAtNDcxTDIwOTcgLTE2N0gyMDk1TDE4NzkgLTY1N0gxNzExTDE3MTAgLTY1MkMxNzE4IC02NTEgMTczOCAtNjQ3IDE3NDcgLTY0NEMxNzc1IC02MzMgMTc5OCAtNjAyIDE3OTggLTU3NUMxNzk4IC01NDQgMTc5NCAtNTIwIDE3NzggLTQ1NEwxNzA4IC0xNzRDMTY5MyAtMTExIDE2NjkgLTY3IDE2NTUgLTQ5QzE2NDAgLTI5IDE2MjIgLTE2IDE2MDQgLTExQzE1OTMgLTggMTU3OCAtNiAxNTY5IC01TDE1NjggMEgxNzg2TDE3ODcgLTVDMTc3MyAtNiAxNzU5IC04IDE3NDkgLTExQzE3MjYgLTE4IDE3MTMgLTM4IDE3MTMgLTczQzE3MTMgLTkyIDE3MTggLTEzNiAxNzI3IC0xNzJMMTgxMyAtNTE4SDE4MTdMMjA1NyA4SDIwNzFMMjE5NCAtNDg1QzIyMTIgLTU1NSAyMjI5IC01OTQgMjI0MSAtNjEwQzIyNTYgLTYzMSAyMjc0IC02NDEgMjI5MCAtNjQ2QzIzMDEgLTY1MCAyMzEyIC02NTAgMjMxOSAtNjUyWk0yOTg0IC02NTdIMjk0MEwyNDg2IC0xMzFDMjQ1NCAtOTQgMjQwMyAtMzkgMjM1NSAtMTZDMjM0MiAtMTAgMjMyOSAtNyAyMzE3IC01TDIzMTYgMEgyNTY3TDI1NjggLTVDMjU0NCAtNyAyNTMxIC0xMSAyNTE1IC0yMEMyNDk5IC0yOSAyNDkyIC00OSAyNDkyIC02NkMyNDkyIC05MiAyNTA1IC0xMTggMjUyMyAtMTQwTDI2MTYgLTI1MkgyNzg2TDI3ODAgLTIyOEMyNzYyIC0xNTcgMjc0NSAtOTMgMjcyNCAtNTZDMjcxMSAtMzMgMjY4OCAtMTggMjY2NiAtMTFDMjY1NiAtOCAyNjQ2IC02IDI2MzcgLTVMMjYzNiAwSDI5MThMMjkxOSAtNUMyOTExIC02IDI4OTMgLTkgMjg4MiAtMTRDMjg1OCAtMjUgMjg0NiAtMzggMjg0NiAtNjZDMjg0NiAtOTAgMjg1NyAtMTQyIDI4NzYgLTIxOFpNMjg1NSAtNTI3IDI3ODkgLTI2OEgyNjMxTDI4NTAgLTUyN1pNMzc2OSAtNjQ3SDM3NjJMMzcyNCAtNjAzSDM3MjBDMzcwMiAtNjM0IDM2NjQgLTY3MCAzNTg4IC02NzBDMzQwMyAtNjcwIDMyMDggLTQ5MyAzMjA4IC0yMzRDMzIwOCAtMTE3IDMyNTYgMTQgMzQyNyAxNEMzNTU2IDE0IDM2NTAgLTEyMiAzNjg5IC0yMDlMMzY3NyAtMjE1QzM2MzggLTEzMSAzNTU2IC0yMSAzNDQxIC0yMUMzNDEzIC0yMSAzMzg1IC0yNSAzMzYxIC01MEMzMzI0IC04OCAzMzExIC0xNDIgMzMxMSAtMjE1QzMzMTEgLTM5NSAzNDExIC01NjEgMzQ2OCAtNjA2QzM0OTcgLTYyOSAzNTQwIC02NTEgMzU4MiAtNjUxQzM2NjAgLTY1MSAzNzEyIC01ODggMzcwNSAtNDMySDM3MTJaTTQyMzIgLTIwMUg0MjI3QzQyMDQgLTE2MSA0MTU3IC0xMTUgNDEwNiAtNzNDNDA3NyAtNDkgNDAyMyAtMTcgMzk2NyAtMTdIMzk1M0MzOTIzIC0xNyAzOTAyIC0yMyAzODkxIC0zNkMzODgyIC00NiAzODc4IC02MCAzODc4IC03OUMzODc4IC0xMDMgMzg4NCAtMTMzIDM4OTggLTE4OEwzOTU4IC00MjlDMzk3NiAtNTAwIDM5OTAgLTU2MyA0MDExIC02MDBDNDAyNCAtNjIzIDQwNTEgLTYzOSA0MDczIC02NDZDNDA4MyAtNjQ5IDQwOTkgLTY1MSA0MTA4IC02NTJMNDExMCAtNjU3SDM4MjFMMzgxOSAtNjUyQzM4MjcgLTY1MSAzODQ1IC02NDkgMzg1NiAtNjQ0QzM4ODAgLTYzMyAzODkyIC02MTkgMzg5MiAtNTkxQzM4OTIgLTU2NyAzODgyIC01MTYgMzg2MyAtNDQwTDM4MTAgLTIyOEMzNzkyIC0xNTcgMzc3NSAtOTMgMzc1NCAtNTZDMzc0MSAtMzMgMzcxOCAtMTkgMzY5NiAtMTJDMzY4NiAtOSAzNjY5IC02IDM2NjAgLTVMMzY1OSAwSDQxNTlaTTQ4MDIgLTY1N0g0NzU4TDQzMDQgLTEzMUM0MjcyIC05NCA0MjIxIC0zOSA0MTczIC0xNkM0MTYwIC0xMCA0MTQ3IC03IDQxMzUgLTVMNDEzNCAwSDQzODVMNDM4NiAtNUM0MzYyIC03IDQzNDkgLTExIDQzMzMgLTIwQzQzMTcgLTI5IDQzMTAgLTQ5IDQzMTAgLTY2QzQzMTAgLTkyIDQzMjMgLTExOCA0MzQxIC0xNDBMNDQzNCAtMjUySDQ2MDRMNDU5OCAtMjI4QzQ1ODAgLTE1NyA0NTYzIC05MyA0NTQyIC01NkM0NTI5IC0zMyA0NTA2IC0xOCA0NDg0IC0xMUM0NDc0IC04IDQ0NjQgLTYgNDQ1NSAtNUw0NDU0IDBINDczNkw0NzM3IC01QzQ3MjkgLTYgNDcxMSAtOSA0NzAwIC0xNEM0Njc2IC0yNSA0NjY0IC0zOCA0NjY0IC02NkM0NjY0IC05MCA0Njc1IC0xNDIgNDY5NCAtMjE4Wk00NjczIC01MjcgNDYwNyAtMjY4SDQ0NDlMNDY2OCAtNTI3Wk01MjcxIC02NTVINTI2NEw1MjMxIC02MTVINTIyOUM1MjA2IC02NDcgNTE2MCAtNjcxIDUxMDIgLTY3MUM0OTc0IC02NzEgNDkwNSAtNTgwIDQ5MDUgLTQ5NEM0OTA1IC0zOTggNDk1NyAtMzU3IDUwMTQgLTMwNUM1MDgyIC0yNDMgNTEyNSAtMjAwIDUxMjUgLTEzOEM1MTI1IC03MiA1MDc5IC0yIDQ5OTIgLTJDNDg3OSAtMiA0ODQ5IC04NyA0ODQyIC0yMzVINDgzNEw0Nzg0IC02SDQ3ODhMNDgzNiAtNTZINDg0MUM0ODY0IC0yMCA0OTE3IDE0IDQ5ODggMTRDNTA4OCAxNCA1MjEyIC01OSA1MjEyIC0xODdDNTIxMiAtMjg0IDUxNTYgLTMyMCA1MDc3IC0zOTVDNTA0OCAtNDIzIDQ5ODcgLTQ3MCA0OTg3IC01NDZDNDk4NyAtNjE2IDUwMzYgLTY1NSA1MTAyIC02NTVDNTE1OCAtNjU1IDUxNzkgLTYzNSA1MTk1IC02MDdDNTIxMSAtNTgwIDUyMzAgLTUwOSA1MjMwIC00NjFINTIzOFpNNTczMCAtNjU1SDU3MjNMNTY5MCAtNjE1SDU2ODhDNTY2NSAtNjQ3IDU2MTkgLTY3MSA1NTYxIC02NzFDNTQzMyAtNjcxIDUzNjQgLTU4MCA1MzY0IC00OTRDNTM2NCAtMzk4IDU0MTYgLTM1NyA1NDczIC0zMDVDNTU0MSAtMjQzIDU1ODQgLTIwMCA1NTg0IC0xMzhDNTU4NCAtNzIgNTUzOCAtMiA1NDUxIC0yQzUzMzggLTIgNTMwOCAtODcgNTMwMSAtMjM1SDUyOTNMNTI0MyAtNkg1MjQ3TDUyOTUgLTU2SDUzMDBDNTMyMyAtMjAgNTM3NiAxNCA1NDQ3IDE0QzU1NDcgMTQgNTY3MSAtNTkgNTY3MSAtMTg3QzU2NzEgLTI4NCA1NjE1IC0zMjAgNTUzNiAtMzk1QzU1MDcgLTQyMyA1NDQ2IC00NzAgNTQ0NiAtNTQ2QzU0NDYgLTYxNiA1NDk1IC02NTUgNTU2MSAtNjU1QzU2MTcgLTY1NSA1NjM4IC02MzUgNTY1NCAtNjA3QzU2NzAgLTU4MCA1Njg5IC01MDkgNTY4OSAtNDYxSDU2OTdaIi8+PC9zdmc+")}
+.ink-book[data-caption="GET IN TOUCH"]{--art:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIyIC02NzggNzIyNyA3MDAiPjxwYXRoIGQ9Ik02MDggLTI5N0gzNTBMMzQ5IC0yOTJDMzU3IC0yOTEgMzc2IC0yODcgMzg3IC0yODFDNDA4IC0yNjggNDE1IC0yNTggNDE1IC0yMzZDNDE1IC0yMTcgNDEzIC0yMDEgNDA0IC0xNjNMMzkzIC0xMTdDMzg2IC05MCAzNzYgLTU4IDM2MCAtMzdDMzQ1IC0xOCAzMjYgLTMgMjc5IC0zQzI1MSAtMyAyMDkgLTEzIDE4NCAtMzdDMTM2IC04NCAxMzQgLTE0MSAxMzQgLTIxNEMxMzQgLTM5NCAyMzQgLTU2MSAyOTEgLTYwNkMzMzAgLTYzNyAzNTQgLTY1MyA0MTcgLTY1M0M0OTUgLTY1MyA1NDcgLTU4NyA1NDAgLTQzMUg1NDdMNjA0IC02NDdINTk3TDU1OSAtNjAySDU1NUM1MzcgLTYzMyA0OTkgLTY3MCA0MTcgLTY3MEMyMzggLTY3MCAzMCAtNDkzIDMwIC0yMzRDMzAgLTExNyAxMDIgMTQgMjc4IDE0QzMxMyAxNCAzNTYgMSAzODIgLTEyQzQwMCAtMjEgNDE5IC0yNyA0MjkgLTI3QzQ0MCAtMjcgNDUwIC0yMSA0NTMgLTE4SDQ1OEw0ODkgLTE0NUM1MDAgLTE4OCA1MDggLTIxNSA1MjMgLTI0MEM1MzcgLTI2MyA1NTkgLTI3OSA1ODEgLTI4NkM1OTEgLTI4OSA1OTcgLTI5MSA2MDYgLTI5MlpNMTEyNiAtNjU3SDY4N0w2ODYgLTY1MkM2OTQgLTY1MSA3MTIgLTY0OSA3MjMgLTY0NEM3NDcgLTYzMyA3NTkgLTYxOSA3NTkgLTU5MUM3NTkgLTU2NyA3NDkgLTUyNCA3MzAgLTQ0OEw2NzUgLTIyOEM2NTcgLTE1NyA2MzkgLTkzIDYxOCAtNTZDNjA1IC0zMyA1ODIgLTE4IDU2MCAtMTFDNTUwIC04IDUzNCAtNiA1MjUgLTVMNTIzIDBIMTAyM0wxMDk2IC0yMDlIMTA4OUMxMDY2IC0xNjkgMTAyMSAtMTE0IDk3MCAtNzJDOTQxIC00OCA4ODcgLTE2IDgzMSAtMTZIODE3Qzc3MCAtMTYgNzQzIC0zMCA3NDMgLTc5Qzc0MyAtMTAzIDc0OSAtMTMyIDc2MyAtMTg3TDgwMCAtMzMzSDgyOUM4ODYgLTMzMyA5MDggLTMxOSA5MjAgLTMwM0M5MzYgLTI4MiA5MzkgLTIzMyA5MzQgLTIwMUg5NDBMMTAxMCAtNDc5SDEwMDRDOTkzIC00NDcgOTY1IC0zOTkgOTM1IC0zNzNDOTEyIC0zNTMgODg0IC0zNDkgODI3IC0zNDlIODA0TDg0NyAtNTIzQzg2MyAtNTg4IDg5MiAtNjQxIDk2NSAtNjQxSDk3NkMxMDMwIC02NDEgMTA1OSAtNjE0IDEwNzEgLTU5NkMxMDk0IC01NjAgMTExMCAtNTE3IDExMTcgLTQ2NkgxMTIzWk0xNzI4IC02NTdIMTIxMEwxMTQ4IC00NzFIMTE1NUMxMTgzIC01MDcgMTIyMCAtNTU4IDEyNjMgLTU5M0MxMzAxIC02MjQgMTM0NCAtNjQxIDEzODkgLTY0MUgxNDE4TDEzMTUgLTIyOEMxMjk3IC0xNTcgMTI3OSAtOTIgMTI1OCAtNTVDMTI0NSAtMzIgMTIyMyAtMTggMTIwMSAtMTFDMTE5MSAtOCAxMTc0IC02IDExNjUgLTVMMTE2NCAwSDE0NTJMMTQ1NCAtNUMxNDQ2IC02IDE0MjggLTggMTQxNyAtMTNDMTM5MyAtMjQgMTM4MSAtMzggMTM4MSAtNjZDMTM4MSAtOTAgMTM5MSAtMTQyIDE0MTAgLTIxOEwxNTE1IC02NDFIMTUzOUMxNTg5IC02NDEgMTYyNCAtNjI1IDE2NTMgLTU5NEMxNjg5IC01NTUgMTY5NSAtNTA3IDE3MDMgLTQ3MUgxNzEwWk0yMjUwIC02NTdIMTk2MkwxOTYwIC02NTJDMTk2OCAtNjUxIDE5ODYgLTY0OSAxOTk3IC02NDRDMjAyMSAtNjMzIDIwMzMgLTYxOSAyMDMzIC01OTFDMjAzMyAtNTY3IDIwMjMgLTUxNiAyMDA0IC00NDBMMTk1MiAtMjI3QzE5MzUgLTE1NiAxOTE2IC05MiAxODk1IC01NUMxODgyIC0zMiAxODU5IC0xOCAxODM3IC0xMUMxODI3IC04IDE4MTAgLTYgMTgwMSAtNUwxODAwIDBIMjA4OUwyMDkwIC01QzIwODIgLTYgMjA2NCAtOCAyMDUzIC0xM0MyMDI5IC0yNCAyMDE3IC0zOCAyMDE3IC02NkMyMDE3IC05MCAyMDI4IC0xNDEgMjA0NyAtMjE3TDIwOTkgLTQzMEMyMTE2IC01MDEgMjEzMSAtNTYzIDIxNTIgLTYwMEMyMTY1IC02MjMgMjE5MSAtNjM5IDIyMTMgLTY0NkMyMjIzIC02NDkgMjI0MCAtNjUxIDIyNDkgLTY1MlpNMjg2OCAtNjU3SDI2NThMMjY1NyAtNjUyQzI2NzEgLTY1MSAyNjg3IC02NDkgMjY5NiAtNjQ1QzI3MjAgLTYzNSAyNzM3IC02MTQgMjczNyAtNTgyQzI3MzcgLTU2NCAyNzMyIC01MjMgMjcxOSAtNDcxTDI2NDQgLTE2N0gyNjQyTDI0MjYgLTY1N0gyMjU4TDIyNTcgLTY1MkMyMjY1IC02NTEgMjI4NSAtNjQ3IDIyOTQgLTY0NEMyMzIyIC02MzMgMjM0NSAtNjAyIDIzNDUgLTU3NUMyMzQ1IC01NDQgMjM0MSAtNTIwIDIzMjUgLTQ1NEwyMjU1IC0xNzRDMjI0MCAtMTExIDIyMTYgLTY3IDIyMDIgLTQ5QzIxODcgLTI5IDIxNjkgLTE2IDIxNTEgLTExQzIxNDAgLTggMjEyNSAtNiAyMTE2IC01TDIxMTUgMEgyMzMzTDIzMzQgLTVDMjMyMCAtNiAyMzA2IC04IDIyOTYgLTExQzIyNzMgLTE4IDIyNjAgLTM4IDIyNjAgLTczQzIyNjAgLTkyIDIyNjUgLTEzNiAyMjc0IC0xNzJMMjM2MCAtNTE4SDIzNjRMMjYwNCA4SDI2MThMMjc0MSAtNDg1QzI3NTkgLTU1NSAyNzc2IC01OTQgMjc4OCAtNjEwQzI4MDMgLTYzMSAyODIxIC02NDEgMjgzNyAtNjQ2QzI4NDggLTY1MCAyODU5IC02NTAgMjg2NiAtNjUyWk0zNTkzIC02NTdIMzA3NUwzMDEzIC00NzFIMzAyMEMzMDQ4IC01MDcgMzA4NSAtNTU4IDMxMjggLTU5M0MzMTY2IC02MjQgMzIwOSAtNjQxIDMyNTQgLTY0MUgzMjgzTDMxODAgLTIyOEMzMTYyIC0xNTcgMzE0NCAtOTIgMzEyMyAtNTVDMzExMCAtMzIgMzA4OCAtMTggMzA2NiAtMTFDMzA1NiAtOCAzMDM5IC02IDMwMzAgLTVMMzAyOSAwSDMzMTdMMzMxOSAtNUMzMzExIC02IDMyOTMgLTggMzI4MiAtMTNDMzI1OCAtMjQgMzI0NiAtMzggMzI0NiAtNjZDMzI0NiAtOTAgMzI1NiAtMTQyIDMyNzUgLTIxOEwzMzgwIC02NDFIMzQwNEMzNDU0IC02NDEgMzQ4OSAtNjI1IDM1MTggLTU5NEMzNTU0IC01NTUgMzU2MCAtNTA3IDM1NjggLTQ3MUgzNTc1Wk00MTA0IC00MTVDNDEwNCAtNTg1IDQwMDcgLTY3MCAzODkwIC02NzBDMzgxOCAtNjcwIDM3NTAgLTYzNyAzNjg3IC01ODFDMzU5NyAtNTAxIDM1NDAgLTM1NSAzNTQwIC0yNDFDMzU0MCAtNzEgMzYzNiAxNCAzNzUzIDE0QzM4MjUgMTQgMzg5NCAtMjAgMzk1NyAtNzZDNDA0NyAtMTU2IDQxMDQgLTMwMSA0MTA0IC00MTVaTTQwMDUgLTQ4OEM0MDA1IC0zMDIgMzkxNiAtMTA3IDM4NjQgLTU1QzM4MzggLTI5IDM3OTUgLTIgMzc1NSAtMkMzNjkzIC0yIDM2MzkgLTQxIDM2MzkgLTE2OEMzNjM5IC0zNTQgMzcyNyAtNTQ5IDM3NzkgLTYwMUMzODA1IC02MjcgMzg0OCAtNjUzIDM4ODggLTY1M0MzOTUwIC02NTMgNDAwNSAtNjE1IDQwMDUgLTQ4OFpNNDgxMSAtNjU3SDQ1OTlMNDU5OCAtNjUyQzQ2MTIgLTY1MSA0NjI3IC02NDggNDYzNiAtNjQ0QzQ2NjAgLTYzNCA0Njc4IC02MTMgNDY3OCAtNTgxQzQ2NzggLTU2MyA0NjczIC01MjIgNDY2MCAtNDcwTDQ1OTYgLTIxNUM0NTY1IC05MiA0NTE0IC04IDQzNjggLThDNDI5MSAtOCA0MjQ2IC00OCA0MjQ2IC0xMThDNDI0NiAtMTUwIDQyNDkgLTE3NyA0MjU2IC0yMDZMNDMwOSAtNDI5QzQzMjYgLTUwMSA0MzQxIC01NjMgNDM2MiAtNjAwQzQzNzUgLTYyMyA0NDAyIC02MzkgNDQyNCAtNjQ2QzQ0MzQgLTY0OSA0NDQzIC02NTEgNDQ1MiAtNjUyTDQ0NTQgLTY1N0g0MTcyTDQxNzAgLTY1MkM0MTc4IC02NTEgNDE5NiAtNjQ4IDQyMDcgLTY0M0M0MjMxIC02MzIgNDI0MyAtNjE5IDQyNDMgLTU5MUM0MjQzIC01NjcgNDIzMyAtNTE1IDQyMTQgLTQzOUw0MTc2IC0yODVDNDE2NyAtMjQ5IDQxNTYgLTE4OSA0MTU2IC0xNjZDNDE1NiAtNDYgNDIzNSAxNCA0MzU5IDE0QzQ1MTIgMTQgNDU4MCAtNzEgNDYxNiAtMjE0TDQ2ODIgLTQ3M0M0NzAwIC01NDMgNDcxOSAtNTkzIDQ3MzEgLTYwOUM0NzQ2IC02MzAgNDc2NCAtNjQxIDQ3ODAgLTY0NkM0NzkxIC02NTAgNDgwMiAtNjUwIDQ4MDkgLTY1MlpNNTMwNCAtNjQ3SDUyOTdMNTI1OSAtNjAzSDUyNTVDNTIzNyAtNjM0IDUxOTkgLTY3MCA1MTIzIC02NzBDNDkzOCAtNjcwIDQ3NDMgLTQ5MyA0NzQzIC0yMzRDNDc0MyAtMTE3IDQ3OTEgMTQgNDk2MiAxNEM1MDkxIDE0IDUxODUgLTEyMiA1MjI0IC0yMDlMNTIxMiAtMjE1QzUxNzMgLTEzMSA1MDkxIC0yMSA0OTc2IC0yMUM0OTQ4IC0yMSA0OTIwIC0yNSA0ODk2IC01MEM0ODU5IC04OCA0ODQ2IC0xNDIgNDg0NiAtMjE1QzQ4NDYgLTM5NSA0OTQ2IC01NjEgNTAwMyAtNjA2QzUwMzIgLTYyOSA1MDc1IC02NTEgNTExNyAtNjUxQzUxOTUgLTY1MSA1MjQ3IC01ODggNTI0MCAtNDMySDUyNDdaTTU5OTIgLTY1N0g1NzEwTDU3MDkgLTY1MkM1NzE3IC02NTEgNTcyNyAtNjQ4IDU3MzggLTY0M0M1NzYyIC02MzIgNTc3NCAtNjE5IDU3NzQgLTU5MUM1Nzc0IC01NjcgNTc2MyAtNTE1IDU3NDUgLTQzOUw1NzIyIC0zNDRINTQ3Mkw1NDkzIC00MjlDNTUxMSAtNTAwIDU1MjUgLTU2MyA1NTQ2IC02MDBDNTU1OSAtNjIzIDU1ODUgLTYzOSA1NjA3IC02NDZDNTYxNyAtNjQ5IDU2MjcgLTY1MSA1NjM2IC02NTJMNTYzNyAtNjU3SDUzNTVMNTM1NCAtNjUyQzUzNjIgLTY1MSA1MzgwIC02NDggNTM5MSAtNjQzQzU0MTUgLTYzMiA1NDI3IC02MTkgNTQyNyAtNTkxQzU0MjcgLTU2NyA1NDE3IC01MTUgNTM5OCAtNDM5TDUzNDUgLTIyOEM1MzI3IC0xNTcgNTMxMCAtOTMgNTI4OSAtNTZDNTI3NiAtMzMgNTI1MyAtMTggNTIzMSAtMTFDNTIyMSAtOCA1MjA0IC02IDUxOTUgLTVMNTE5NCAwSDU0NzZMNTQ3NyAtNUM1NDY5IC02IDU0NTggLTkgNTQ0NyAtMTRDNTQyMyAtMjUgNTQxMSAtMzggNTQxMSAtNjZDNTQxMSAtOTAgNTQyMSAtMTQyIDU0NDAgLTIxOEw1NDY3IC0zMjRINTcxN0w1NjkzIC0yMjhDNTY3NSAtMTU3IDU2NTcgLTkzIDU2MzYgLTU2QzU2MjMgLTMzIDU2MDAgLTE4IDU1NzggLTExQzU1NjggLTggNTU1OCAtNiA1NTQ5IC01TDU1NDggMEg1ODMwTDU4MzEgLTVDNTgyMyAtNiA1ODA2IC05IDU3OTUgLTE0QzU3NzEgLTI1IDU3NTggLTM4IDU3NTggLTY2QzU3NTggLTkwIDU3NjkgLTE0MiA1Nzg4IC0yMThMNTg0MCAtNDI5QzU4NTggLTUwMCA1ODcyIC01NjMgNTg5MyAtNjAwQzU5MDYgLTYyMyA1OTMzIC02MzkgNTk1NSAtNjQ2QzU5NjUgLTY0OSA1OTgxIC02NTEgNTk5MCAtNjUyWiIvPjwvc3ZnPg==")}
+.booking-head .booking-star{color:var(--accent);width:6.5%;max-width:34px;flex:none}
+#inquiry label{display:block;margin:0;color:var(--accent);font-size:12px;line-height:1.3;font-weight:500;letter-spacing:.085em;text-transform:uppercase}
+#inquiry :is(input,select,textarea){display:block;color:var(--fg);width:100%;min-width:0;font:400 var(--form-size)/1.38 "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none;letter-spacing:-.013em;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:.46em 0 .55em;background:none;transition:border-color .2s;caret-color:var(--accent);scroll-margin-block:25px 28px}
+#inquiry input,#inquiry select{min-height:44px}
+#inquiry textarea{resize:vertical;min-height:4em;scrollbar-color:var(--line) transparent}
+#inquiry :is(input,textarea)::placeholder{color:var(--quiet);opacity:1}
+#inquiry :is(input,select,textarea):focus{outline:0;border-color:var(--accent);box-shadow:0 1px var(--accent)}
+#inquiry :is(input,textarea):user-invalid{border-bottom-style:dashed;border-color:var(--accent)}
+.service-select{position:relative}
+#inquiry select{appearance:none;-webkit-appearance:none;padding-right:1.6em}
+.service-select svg{position:absolute;right:0;top:50%;width:1.24em;transform:translateY(-50%);color:var(--accent);pointer-events:none}
+#expect{border:0;margin:0}
+#expect summary{color:var(--accent);letter-spacing:-.015em;font-size:16px;line-height:1.3;min-height:44px;gap:10px;justify-content:flex-start;width:fit-content;padding:8px 0}
+#expect summary::before{display:none}
+#expect summary::after{content:none}
+#expect summary svg{width:15px;transition:transform .25s var(--book-ease)}
+#expect[open] summary svg{transform:rotate(45deg)}
+#expect p{margin:0 0 14px;max-width:56ch;font-size:16px;line-height:1.46}
+footer.site-footer .shell{display:grid;grid-template-columns:1fr auto 1fr;gap:16px}
+footer.site-footer a:last-child{justify-self:end}
+footer.site-footer .bare{color:var(--paper)}
+footer.site-footer .bare{gap:.36em}
+footer.site-footer .icon{color:var(--gold)}
+
+/* Keep the button in place when the short prompt changes. */
+#booking-notes{display:grid;align-items:center;min-height:44px;color:var(--quiet);font-size:16px;line-height:1.4;letter-spacing:-.014em;text-wrap:pretty}
+#booking-notes>*{grid-area:1/1}
+#booking-notes>[aria-hidden=true]{visibility:hidden}
+#inquiry .contact-actions button{width:100%;justify-content:space-between;font-size:18px;font-weight:500;min-height:54px;gap:1.2em;line-height:1.2;white-space:normal;padding:.9em 1.66em}
+#local-note{display:block;margin:12px auto 0;text-align:center;font-size:14px;color:var(--quiet);line-height:1.4}
+.service-select:focus-within{z-index:3}
+@media(hover:hover){
+ #expect summary:hover{text-decoration:underline;text-underline-offset:.22em}
+}
+@media(max-width:540px){
+ .booking-head .booking-star{width:7%}
+ .booking-head #booking-title{width:86%}
+ .booking-head{margin-bottom:28px}
+ #inquiry .contact-actions button{min-height:52px;font-size:17px}
+ #inquiry :is(input,textarea,select){font-size:17px}
+ footer.site-footer .shell{display:flex;justify-content:space-between;gap:8px;font-size:13px;letter-spacing:-.025em}
+ footer.site-footer .bare{gap:.22em}
+}
+@media(max-width:379px){
+ footer.site-footer .shell{font-size:12px;padding-inline:14px}
+ footer.site-footer a:first-of-type .icon{display:none}
+}
+@media(forced-colors:active){
+ #inquiry .contact-actions button{border:1px solid ButtonText}
+ .booking-head #booking-title{mask:none;background:Canvas!important;color:CanvasText;text-indent:0;white-space:normal;aspect-ratio:auto;font:italic 34px/1.15 var(--serif)}
+}
+/* The existing select is the single source of labels, values and order. */
+#inquiry .service-select.enhanced>svg{display:none}
+#inquiry .service-select.enhanced{container-type:inline-size}
+#inquiry .picker-button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;text-align:left;text-transform:none;color:var(--fg);padding:9px 0 10px;border-bottom:1px solid var(--line);font-size:var(--form-size);line-height:1.3;letter-spacing:-.018em;transition:color .18s,border-color .18s,background-color .18s}
+#inquiry .picker-button svg{position:static;width:21px;height:21px;color:var(--accent);flex:none;transform:none;transition:transform .28s var(--book-ease)}
+#inquiry .picker-button[aria-expanded=true] svg{transform:rotate(180deg)}
+#inquiry .picker-button:is(:hover,[aria-expanded=true]){border-color:var(--accent)}
+#inquiry .session-list{position:absolute;left:0;right:0;top:calc(100% + 7px);isolation:isolate;z-index:4;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:6px 8px;border:1px solid var(--line);border-radius:0;background:var(--menu-bg,#302827);color:var(--fg);box-shadow:0 14px 32px -8px #100a0961;transform-origin:50% 0;text-align:left}
+#inquiry .session-list.above{bottom:calc(100% + 7px);top:auto;transform-origin:50% 100%}
+#inquiry .session-list [role=option]{display:grid;align-items:center;grid-template-columns:15px minmax(0,1fr) auto;gap:14px;padding:9px 14px;min-height:48px;position:relative;color:var(--fg);font:italic 24px/1.16 var(--serif);letter-spacing:-.023em;cursor:pointer;touch-action:manipulation;user-select:none;border-radius:0}
+#inquiry .session-list [role=option]:is(:nth-child(4),:last-child){margin-top:11px}
+#inquiry .session-list [role=option]:is(:nth-child(4),:last-child)::before{content:"";position:absolute;left:14px;right:14px;top:-6px;height:1px;background:var(--line);opacity:.7}
+#inquiry .session-list svg{position:static;transform:none;width:15px;height:15px;opacity:0;color:var(--accent)}
+#inquiry .session-list [aria-selected=true] svg{opacity:1}
+#inquiry .session-list small{font:400 14px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.012em;color:var(--quiet);font-variant-numeric:tabular-nums}
+#inquiry .session-list [aria-selected=true],#inquiry .session-list .aim{color:var(--accent)}
+#inquiry .session-list [role=option].aim{background:var(--menu-pick,#f0d0981f)}
+#inquiry .session-list [role=option].aim small{color:inherit}
+#inquiry .service-select .picker-button:focus-visible{position:relative;outline:none}
+#inquiry .picker-button:focus-visible::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--accent)}
+@media(max-width:540px){
+ #inquiry .session-list [role=option]{font-size:22px;gap:10px;padding:9px 8px;grid-template-columns:12px minmax(0,1fr) auto}
+ #inquiry .session-list svg{width:12px;height:12px}
+ #inquiry .session-list small{font-size:13px}
+ #inquiry .session-list [role=option]:is(:nth-child(4),:last-child)::before{left:8px;right:8px}
+ #inquiry .picker-button{font-size:17px}
+}
+@container (max-width:310px){
+ #inquiry .session-list{padding-inline:5px}
+ #inquiry .session-list [role=option]{font-size:clamp(18px,7.5cqi,21px);letter-spacing:-.028em;gap:6px;padding-inline:5px;grid-template-columns:10px minmax(0,1fr) auto}
+ #inquiry .session-list svg{width:10px;height:10px}
+ #inquiry .session-list small{font-size:12px}
+}
+@media(max-height:760px){
+ #inquiry .session-list [role=option]{min-height:44px;padding-block:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #inquiry .session-list:not([hidden]){animation:show-choices .14s var(--book-ease)}
+ @keyframes show-choices{from{opacity:.6;transform:scaleY(.985)}to{opacity:1;transform:none}}
+}
+@media(forced-colors:active){
+ #inquiry .service-select .picker-button:focus-visible{outline:2px solid Highlight;outline-offset:1px}
+ #inquiry .session-list [role=option].aim{outline:2px solid Highlight;outline-offset:-3px}
+ #inquiry .session-list{border-color:CanvasText}
+}
 </style>
 </head>
 <body>
@@ -684,25 +764,45 @@ dialog::backdrop{background:#070f21ce}
 <details><summary>What should I do afterward?</summary><p>Jot down an image or phrase that stayed with you. Check back in a few days to see what you notice with a little distance.</p></details>
 <details><summary>Do I have to follow the reading?</summary><p>Take what you like and leave the rest. You decide which choices feel right for you.</p></details>
 </div></div></section>
-<section class="block booking" id="booking"><div class="shell">
-<div class="heading"><h2 class="lettering ink-book">Book a reading</h2><svg class="icon spark" aria-hidden="true" viewBox="0 0 32 32"><use href="#spark"/></svg></div>
-<div class="booking-inner">
-<div class="contact">
+<section class="block booking" id="booking" tabindex="-1" aria-labelledby="booking-title">
+<div class="booking-flow">
+<div class="booking-head">
+<h2 class="lettering ink-book" id="booking-title">Book a reading</h2>
+<svg class="booking-star" viewBox="0 0 32 32" aria-hidden="true"><use href="#spark"/></svg>
+</div>
 <form id="inquiry" action="api/inquiries" method="post" data-inbox="preview">
 <fieldset id="inquiry-fields">
 <legend class="sr">Contact Angela</legend>
-<div class="contact-pair">
+<div>
+    <label for="request">I’m interested in</label>
+    <div class="service-select">
+     <select id="request" name="interest" required>
+      <option value="Pathfinding Tarot Session">Pathfinding Tarot</option>
+      <option>Birth Chart Insights</option>
+      <option value="TarotScope Session">TarotScope</option>
+      <option>Group class</option><option>Corporate event</option>
+      <option>Wedding or party</option><option>General inquiry</option>
+     </select>
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8l8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </div>
+   </div>
 <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Full name"></label>
 <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+<label><span id="topic-label">Your message</span>
+<textarea id="inquiry-message" name="message" required maxlength="4000" rows="2" placeholder="What would you like to explore?"></textarea>
+</label>
+<div id="booking-notes">
+<details id="expect">
+<summary>What to expect <svg aria-hidden="true" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M8 1v14M1 8h14"/></svg></summary>
+<p>I’ll email you to arrange a time for our <span id="reading-length">45</span>-minute session on Google Meet. I’ll send your link before we meet.</p>
+<p>Full payment confirms your session. Your confirmation email will include payment details.</p>
+<p id="chart-prep" hidden>Please send your full birth date, time and birthplace 24–48 hours before we meet.</p>
+</details>
+<p id="event-tip" aria-hidden="true">Share a date, location, group size and how much time you have. Estimates are fine.</p>
+<p id="general-tip" aria-hidden="true">Unsure which reading fits? Tell me what’s on your mind and I’ll help you choose.</p>
 </div>
-<label for="request">I’m interested in</label>
-<select id="request" name="interest" required>
-<option>Pathfinding Tarot Session</option><option>Birth Chart Insights</option><option>TarotScope Session</option><option>Group class</option><option>Corporate event</option><option>Wedding or party</option><option>General inquiry</option>
-</select>
-<label for="inquiry-message">Your message</label>
-<textarea id="inquiry-message" name="message" required maxlength="4000" rows="3" placeholder="What would you like to explore?"></textarea>
 <div class="contact-actions">
-<button type="submit" class="btn light" disabled><span>Send inquiry</span> <svg class="icon rise" aria-hidden="true" viewBox="0 0 24 24"><use href="#rise"/></svg></button>
+<button type="submit" class="btn light" disabled><span>Request a reading</span> <svg class="icon rise" aria-hidden="true" viewBox="0 0 24 24"><use href="#rise"/></svg></button>
 <small id="local-note" hidden>Private preview<br>Email is off</small>
 </div>
 </fieldset>
@@ -715,26 +815,9 @@ dialog::backdrop{background:#070f21ce}
 <button type="button" class="bare" id="new-inquiry">Send another inquiry <svg class="icon rise" aria-hidden="true" viewBox="0 0 24 24"><use href="#rise"/></svg></button>
 </div>
 </div>
-<div class="terms">
-<div id="private-terms">
-<p><b>✦</b>Private sessions are live on Google Meet. I’ll send your link before the appointment.</p>
-<p><b>✦</b>For astrology readings, send your birth date, year, time, and place 24–48 hours before we meet.</p>
-<p><b>✦</b>Full payment confirms your appointment. You’ll find the details in your confirmation email.</p>
-</div>
-<div id="event-terms" hidden>
-<p><b>✦</b>Tell me the date and location you have in mind, even if you’re still working out the details.</p>
-<p><b>✦</b>Let me know how many people you expect and how much time you have together.</p>
-<p><b>✦</b>Share what you’d like your guests to experience so we can plan the right format.</p>
-</div>
-<div id="general-terms" hidden>
-<p><b>✦</b>Unsure which reading fits? Tell me a little about what’s on your mind and I’ll help you choose.</p>
-<p><b>✦</b>For collaborations or press inquiries, include any dates or deadlines you’re working toward.</p>
-</div>
-<a class="bare contact-social" href="https://www.instagram.com/angelarenai/" target="_blank" rel="noopener noreferrer">Instagram @angelarenai <svg class="icon rise" aria-hidden="true" viewBox="0 0 24 24"><use href="#rise"/></svg></a>
-</div></div>
-</div></section>
+</section>
 </main>
-<footer><div class="shell"><span>© Angela Arcana</span><a class="bare" href="#top">Back to top <svg class="icon down" aria-hidden="true" viewBox="0 0 24 24"><use href="#down"/></svg></a></div></footer>
+<footer class="site-footer"><div class="shell"><span>© Angela Arcana</span><a href="https://www.instagram.com/angelarenai/" target="_blank" rel="noopener noreferrer" class="bare" aria-label="Instagram, @angelarenai">Instagram <svg class="icon rise" viewBox="0 0 24 24" aria-hidden="true"><use href="#rise"/></svg></a><a href="#top" class="bare">Back to top <svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><use href="#down"/></svg></a></div></footer>
 <dialog class="library" id="library" aria-labelledby="library-title"><div class="dialog-pad">
 <div class="lib-top"><div class="lib-heading"><h2 class="lettering ink-deck" id="library-title">The deck</h2><button class="round" data-close aria-label="Close deck"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#close"/></svg></button></div>
 <div class="filters" role="group" aria-label="Filter cards"></div></div><p class="credits"><a href="https://uusi.us/products/pagan-otherworlds-tarot" target="_blank" rel="noopener noreferrer"><em>Pagan Otherworlds</em> by Uusi</a></p><div class="catalogue"></div></div></dialog>
@@ -1643,21 +1726,182 @@ sendInquiry.disabled=!canSubmit
 $('#local-note').hidden=contact.dataset.inbox!=='preview'
 $('#offline-note').hidden=canSubmit
 let submitting=false, lastAttempt=null
+function createInterestPicker(select,lengths){
+ const box=select.parentElement, label=select.labels[0]
+ const trigger=document.createElement('button'), name=document.createElement('span')
+ const list=document.createElement('div')
+ label.id='interest-label'
+ trigger.id='interest-trigger'
+ trigger.type='button'
+ trigger.className='picker-button'
+ trigger.setAttribute('role','combobox')
+ trigger.setAttribute('aria-required','true')
+ trigger.setAttribute('aria-haspopup','listbox')
+ trigger.setAttribute('aria-controls','interest-options')
+ trigger.setAttribute('aria-expanded','false')
+ trigger.setAttribute('aria-labelledby',label.id)
+ trigger.append(name,box.querySelector('svg').cloneNode(true))
+ list.id='interest-options'
+ list.className='session-list'
+ list.hidden=true
+ list.setAttribute('role','listbox')
+ list.setAttribute('aria-labelledby',label.id)
+ const rows=Array.from(select.options,(option,i)=>{
+  const row=document.createElement('div')
+  row.id='interest-option-'+i
+  row.setAttribute('role','option')
+  row.dataset.index=String(i)
+  const star=document.querySelector('.booking-head svg').cloneNode(true)
+  const text=document.createElement('span')
+  text.textContent=option.text
+  row.append(star,text)
+  if(lengths[i]){
+   const duration=document.createElement('small')
+   duration.textContent=lengths[i]+' min'
+   row.append(duration)
+  }
+  list.append(row)
+  return row
+ })
+ box.append(trigger,list)
+ let active=0, type='', lastType=0
+ function highlight(index,scroll=true){
+  active=Math.max(0,Math.min(index,rows.length-1))
+  const row=rows[active]
+  rows.forEach(el=>el.classList.toggle('aim',el===row))
+  trigger.setAttribute('aria-activedescendant',row.id)
+  if(!scroll)return
+  const start=row.offsetTop-6, end=row.offsetTop+row.offsetHeight+6
+  if(start<list.scrollTop)list.scrollTop=start
+  if(end>list.scrollTop+list.clientHeight)list.scrollTop=end-list.clientHeight
+ }
+ function place(){
+  if(list.hidden)return
+  const bounds=trigger.getBoundingClientRect()
+  const viewport=window.visualViewport
+  const top=viewport?.offsetTop||0
+  const below=top+(viewport?.height||innerHeight)-bounds.bottom-18, above=bounds.top-top-18
+  const flip=below<list.scrollHeight&&above>below
+  list.classList.toggle('above',flip)
+  list.style.maxHeight=Math.max(112,Math.floor(flip?above:below))+'px'
+  highlight(active)
+ }
+ function close(){
+  list.hidden=true
+  type=''
+  trigger.setAttribute('aria-expanded','false')
+  trigger.removeAttribute('aria-activedescendant')
+ }
+ select.hidden=true
+ label.htmlFor=trigger.id
+ box.classList.add('enhanced')
+ function sync(){
+  close()
+  name.textContent=select.options[select.selectedIndex].text
+  rows.forEach((row,i)=>row.setAttribute('aria-selected',String(i===select.selectedIndex)))
+ }
+ function reveal(){
+  trigger.focus({preventScroll:true})
+  list.hidden=false
+  trigger.setAttribute('aria-expanded','true')
+  active=select.selectedIndex
+  place()
+ }
+ function commit(index){
+  select.selectedIndex=index
+  select.dispatchEvent(new Event('change',{bubbles:true}))
+  trigger.focus({preventScroll:true})
+ }
+ trigger.onclick=()=>list.hidden?reveal():close()
+ trigger.onkeydown=e=>{
+  if(e.ctrlKey||e.metaKey)return
+  if(e.key==='Tab'){close();return}
+  if(e.key==='Escape'){
+   if(!list.hidden){e.preventDefault();e.stopPropagation();close()}
+   return
+  }
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault()
+   if(!e.repeat)list.hidden?reveal():commit(active)
+   return
+  }
+  if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+   e.preventDefault()
+   const opening=list.hidden
+   if(opening)reveal()
+   if(e.key==='Home')highlight(0)
+   else if(e.key==='End')highlight(rows.length-1)
+   else if(!opening)highlight(active+(e.key==='ArrowDown'?1:-1))
+   return
+  }
+  if(e.altKey||e.key.length!==1)return
+  e.preventDefault()
+  if(list.hidden)reveal()
+  const now=performance.now(), letter=e.key.toLowerCase()
+  type=now-lastType<700&&type!==letter?type+letter:letter
+  lastType=now
+  for(let offset=type.length===1?1:0;offset<=rows.length;offset++){
+   const index=(active+offset)%rows.length
+   if(select.options[index].text.toLowerCase().startsWith(type)){highlight(index);break}
+  }
+ }
+ list.onpointermove=e=>{
+  if(e.pointerType!=='mouse')return
+  const row=e.target.closest('[role=option]')
+  if(row)highlight(Number(row.dataset.index),false)
+ }
+ list.onmousedown=e=>e.preventDefault()
+ list.onclick=e=>{
+  const row=e.target.closest('[role=option]')
+  if(row)commit(Number(row.dataset.index))
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!list.hidden&&!box.contains(e.target)&&e.target!==label)close()
+ },true)
+ document.addEventListener('focusin',e=>{if(!list.hidden&&!box.contains(e.target))close()})
+ window.addEventListener('resize',place)
+ window.visualViewport?.addEventListener('resize',place)
+ return sync
+}
+const readingLengths=[45,45,60]
+const syncPicker=createInterestPicker(request,readingLengths)
+function submitLabel(){
+ return request.selectedIndex<3?'Request a reading':'Send inquiry'
+}
 function selectService(){
- const i=request.selectedIndex
- $('#private-terms').hidden=i>=3
- $('#event-terms').hidden=i<3||i>5
- $('#general-terms').hidden=i!==6
- $('#inquiry-message').placeholder=i<3?'What would you like to explore?':i<6?'Tell me about your plans, date and guest count.':'What’s on your mind?'
+ const i=request.selectedIndex, reading=i<3, event=i>=3&&i<6
+ const title=$('#booking-title'), expect=$('#expect')
+ const caption=reading?'':i===3?'PLAN A CLASS':event?'PLAN AN EVENT':'GET IN TOUCH'
+ title.dataset.caption=caption
+ title.textContent=caption||'Book a reading'
+ $('#topic-label').textContent=event?'Your plans':'Your message'
+ $('#inquiry-message').placeholder=reading?'What would you like to explore?':event?'What would you like your guests to experience?':'What would you like to ask?'
+ expect.open=false
+ expect.hidden=!reading
+ if(reading)$('#reading-length').textContent=readingLengths[i]
+ $('#chart-prep').hidden=i!==1&&i!==2
+ $('#event-tip').setAttribute('aria-hidden',String(!event))
+ $('#general-tip').setAttribute('aria-hidden',String(i!==6))
+ sendInquiry.querySelector('span').textContent=submitLabel()
+ syncPicker()
 }
 function showForm(i){
  if(submitting)return
  receipt.hidden=true
+ contact.style.removeProperty('min-height')
  contact.hidden=false
  if(i!==undefined)request.selectedIndex=i
  selectService()
 }
-request.onchange=selectService
+request.onchange=()=>{
+ // Preserve the scroll position when a service change closes the expanded notes near the footer.
+ if($('#expect').open){
+  const remaining=Math.max(0,document.documentElement.scrollHeight-innerHeight-scrollY-1)
+  contact.style.minHeight=Math.max(0,contact.getBoundingClientRect().height-remaining)+'px'
+ }
+ selectService()
+}
+window.addEventListener('resize',()=>contact.style.removeProperty('min-height'))
 let stopGlide
 function glideTo(section){
  const root=document.documentElement
@@ -1709,20 +1953,25 @@ document.addEventListener('click',e=>{
  else if(link.hasAttribute('data-session'))showForm(Number(link.dataset.session))
  else if(link.hash==='#booking')showForm()
  if(!motion()||!window.CSS?.registerProperty){
-  if(fromCard)requestAnimationFrame(()=>request.focus({preventScroll:true}))
+  if(fromCard)requestAnimationFrame(()=>($('#interest-trigger')||request).focus({preventScroll:true}))
   return
  }
  e.preventDefault()
  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
  // Preserve keyboard navigation without letting focus start a second scroll.
  if(!fromCard)section.tabIndex=-1
- const destination=fromCard?request:section
+ const destination=fromCard?($('#interest-trigger')||request):section
  destination.focus({preventScroll:true})
  glideTo(section)
 })
 $('#new-inquiry').onclick=()=>{showForm();contact.elements.namedItem('name').focus()}
 selectService()
-contact.addEventListener('input',()=>{contactError.textContent=''})
+contact.addEventListener('input',()=>{
+ if(contactError.textContent){
+  contactError.textContent=''
+  sendInquiry.querySelector('span').textContent=submitLabel()
+ }
+})
 contact.addEventListener('submit',async e=>{
  e.preventDefault()
  if(!canSubmit||submitting)return
@@ -1767,7 +2016,7 @@ contact.addEventListener('submit',async e=>{
   submitting=false
   fields.disabled=false
   contact.removeAttribute('aria-busy')
-  sendInquiry.querySelector('span').textContent=contactError.textContent?'Try again':'Send inquiry'
+  sendInquiry.querySelector('span').textContent=contactError.textContent?'Try again':submitLabel()
  }
 })
 </script>
