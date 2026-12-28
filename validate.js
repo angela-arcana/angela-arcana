@@ -143,6 +143,36 @@ const part=(from,to)=>{
  assert.ok(a>=0&&b>a,from)
  return script.slice(a,b)
 }
+// Phone toolbars can repeatedly resize the viewport without changing
+// either spread. A later rotation must still settle the deal exactly once.
+{
+ const window=new EventTarget(),document=Object.assign(new EventTarget(),{hidden:false})
+ const watch=vm.runInNewContext(part('function watchDeal','async function riffle')+'\nwatchDeal',{window,document})
+ const area={clientWidth:333}
+ let finishes=0
+ const animations=[{finish(){finishes++}}]
+ const stop=watch(area,333.4,animations)
+ for(const height of [790,814,844,823,790]){
+  window.innerHeight=height
+  window.dispatchEvent(new Event('resize'))
+ }
+ document.dispatchEvent(new Event('visibilitychange'))
+ assert.equal(finishes,0,'toolbar movement must not finish a shuffle')
+ area.clientWidth=500
+ window.dispatchEvent(new Event('resize'))
+ window.dispatchEvent(new Event('resize'))
+ assert.equal(finishes,1,'a real layout change still settles once')
+ stop()
+ const cleanup=watch(area,500,animations)
+ cleanup()
+ document.hidden=true
+ document.dispatchEvent(new Event('visibilitychange'))
+ assert.equal(finishes,1,'completed deals release their listeners')
+ watch(area,500,animations)
+ document.dispatchEvent(new Event('visibilitychange'))
+ assert.equal(finishes,2,'leaving the page settles an active deal')
+}
+console.log('Mobile toolbar resizes, later rotation, hidden page and shuffle cleanup passed.')
 // Check each real in-page destination, including the separate deck dialog.
 const anchors=[...body.matchAll(/<a [^>]*href="#([^"]+)"/g)].map(m=>m[1])
 for(const id of new Set(anchors)){
@@ -275,16 +305,67 @@ for(const [i,session] of sessions.entries()){
  assert.ok(session.includes('href="#booking" class="bare" data-session="'+i+'"'))
 }
 const {eventAtScroll,eventOrbit}=vm.runInNewContext(part('function eventAtScroll','let frontEvent=')+'\n({eventAtScroll,eventOrbit})')
+// Exercise the live scroll handler across successive frames, including
+// reversals before the entrance has finished and jumps past the section.
+function scrollCarousel(viewport,inset,height){
+ let top,position
+ const sync=vm.runInNewContext(part('let eventMinTop=','function queueEventArt')+'\nsyncEventArt',{
+  innerHeight:viewport,events:[],eventFrame:0,hoverEvent:-1,orbitDemo:null,motion:()=>true,
+  eventSection:{getBoundingClientRect:()=>({top,bottom:top+inset+height+360})},
+  eventStage:{getBoundingClientRect:()=>({top:top+inset,bottom:top+inset+height})},
+  eventAtScroll,eventArt:value=>{position=value}
+ })
+ return y=>{top=y;sync(0);return position}
+}
 for(const [viewport,inset,height] of [[900,204,444],[720,190,396],[1024,182,256],[844,111,222],[568,105,169],[638,157,332],[390,124,260]]){
  const span=Math.max(200,viewport*.44)
  const frame=top=>eventAtScroll(top,viewport,{top:top+inset,bottom:top+inset+height})
  const enter=viewport-inset,exit=-inset-height
- for(let top=enter;top>=exit;top--)assert.equal(frame(top),1-top/span)
+ const start=Math.min(viewport/2,enter*.6)
+ assert.equal(frame(enter),0)
+ assert.equal(frame(start),0)
+ assert.ok(frame(start-1)>0&&frame(start-1)<.0001,'ease gently from rest')
+ let last=0
+ for(let top=Math.ceil(start)-1;top>=exit;top--){
+  const current=frame(top)
+  assert.ok(current>last&&current-last<2/span,'smooth downward travel')
+  if(top<=0)assert.ok(Math.abs(current-(1-top/span))<1e-8,'preserve exit speed')
+  last=current
+ }
+ assert.ok(Math.abs(frame(-1)-frame(0)-(frame(0)-frame(1)))<.0001,'match speed at the anchor')
  assert.ok(frame(exit)>frame(exit+1),'still turning with one pixel left')
  assert.equal(frame(exit-100),frame(exit))
  assert.equal(frame(enter+100),frame(enter))
  for(const top of [-.5,0,.5])assert.equal(frame(top),1)
+ const scroll=scrollCarousel(viewport,inset,height)
+ for(let top=enter;top>=exit;top--)assert.equal(scroll(top),frame(top),'downward timing stays intact')
+ for(let top=exit;top<enter;top++)assert.ok(Math.abs(scroll(top)-(1-top/span))<1e-8,'turn through the final pixel going up')
+ assert.equal(scroll(enter),0,'reset only after leaving the screen')
+ for(const pivot of [(start+enter)/2,start*.4]){
+  const pose=scroll(pivot)
+  assert.equal(pose,frame(pivot))
+  const back=scroll(pivot+17)
+  assert.ok(Math.abs(back-pose+17/span)<1e-8,'turn back from the current pose')
+  const edge=scroll(enter-1)
+  assert.ok(edge<back,'even a partial return keeps turning until the edge')
+  assert.equal(scroll(enter-1),edge,'stationary scroll is stable')
+  assert.equal(scroll(pivot+17),back,'same return path on direction change')
+  assert.equal(scroll(pivot),pose)
+  assert.equal(scroll(pivot-1),frame(pivot-1),'rejoin entrance without a jump')
+  scroll(viewport+1)
+  assert.equal(scroll(enter-1),0,'fresh entrance after jumping above the section')
+ }
+ scroll(exit-500)
+ assert.ok(scroll(enter-1)<0,'scrolling up from below the section skips the pause')
 }
+// With very little vertical room the first turn can finish past the anchor.
+{
+ const frame=top=>eventAtScroll(top,320,{top:top+245,bottom:top+745})
+ assert.equal(frame(60),0)
+ assert.ok(frame(0)>0&&frame(0)<1)
+ for(let top=45;top>-745;top--)assert.ok(frame(top-1)>frame(top)&&frame(top-1)-frame(top)<.01)
+}
+console.log('Events ease in on the way down and rotate through both exits, including partial reversals.')
 assert.match(body,/\.e-stack img\{grid-area:.*scale\(var\(--scale,1\)\)/)
 // Sample the whole path in either direction. Layers may trade places only
 // when the two rotated card silhouettes no longer overlap horizontally.
@@ -315,7 +396,7 @@ console.log('The carousel and both study alternatives swap layers only when clea
 for(const animated of [true,false]){
  const events=Array.from({length:3},()=>({classList:{toggle(){}}}))
  const stack={children:events.map(()=>({style:{}}))}
- const frame=vm.runInNewContext(part('function eventAtScroll','function syncEventArt')+
+ const frame=vm.runInNewContext(part('function eventAtScroll','let eventMinTop=')+
   '\n(...args)=>{eventArt(...args);return {phase,frontEvent,displayedOrbit}}',
   {events,stack,$:()=>null,motion:()=>animated,queueEventArt(){}})
  const sample=(position,index,time)=>{

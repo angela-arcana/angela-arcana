@@ -179,7 +179,8 @@ figcaption{display:flex;justify-content:space-between;border-bottom:1px solid cu
 .client-cartier{aspect-ratio:2500/750;--mark:url(cartier.png) center/100% auto no-repeat}
 /* The top 128px hold the moons and the name. The tagline starts at 143px. */
 .clients .client-saturn{aspect-ratio:500/128;--mark:url(saturn-road.png) center top/100% auto no-repeat;background:linear-gradient(var(--gold) 46%,currentColor 46%)}
-.client-weddings{aspect-ratio:5894/2256;--mark:url(weddings.svg) center/contain no-repeat}
+/* Align the lettering with both names, leaving the g's loop below the baseline. */
+.client-weddings{aspect-ratio:5894/2256;transform:translateY(13%);--mark:url(weddings.svg) center/contain no-repeat}
 .questions{counter-reset:question}
 details{border-bottom:1px solid #231d1d77;counter-increment:question}
 summary{position:relative;display:flex;align-items:center;list-style:none;cursor:pointer;padding: .87em 2em .87em 0;font-size:clamp(20px,1.95vw,42px);letter-spacing:-.035em;line-height:1.25}
@@ -222,7 +223,7 @@ option{color:var(--ink);background:var(--paper)}
 .terms p+p{margin-top:1.25em}
 /* Leave room to align the last anchor even when the whole form fits on screen. */
 :root{--footer-height:88px}
-.booking{min-height:calc(100svh - var(--footer-height) - 1px);align-content:center}
+.booking{min-height:min(1000px,100svh - var(--footer-height) - 1px);align-content:center}
 footer .shell{min-height:var(--footer-height);padding-block:18px}
 footer .bare svg.down{rotate:180deg}
 
@@ -260,6 +261,7 @@ dialog[open]::backdrop{animation:appear .3s ease-out}
 .lib-card{border-radius:5%/3%;transition:transform .3s var(--ease),box-shadow .3s}
 .lib-card:hover{transform:translateY(-6px);box-shadow:0 12px 17px #1b141227}
 @media(min-width:2100px){.cover .shell{min-height:1060px}}
+@media(min-width:1081px){.bio .voice{position:relative;inset-inline-end:min(4vw,84px)}}
 @media(max-width:1080px){
 .voice{padding-right:0}
 .bio{gap:6%}
@@ -1026,6 +1028,23 @@ function faces(item,id){
 }
 function key(offset,transform,easing=glide){return {offset,transform,easing}}
 
+// Mobile browser controls can resize the viewport on a tap or scroll.
+// Both spreads scale with their own width, so height changes are harmless.
+function watchDeal(area,width,animations){
+ function stop(){
+  window.removeEventListener('resize',check)
+  document.removeEventListener('visibilitychange',check)
+ }
+ function check(){
+  if(!document.hidden&&Math.abs(area.clientWidth-width)<=1)return
+  stop()
+  animations.forEach(animation=>animation.finish())
+ }
+ window.addEventListener('resize',check)
+ document.addEventListener('visibilitychange',check)
+ return stop
+}
+
 // Keep the real cards in the layout. Only the extra leaves inside the packets are temporary.
 async function riffle(hero){
  const area=hero?$('.feature'):fan, button=hero?$('#redeal'):$('#refan')
@@ -1041,8 +1060,7 @@ async function riffle(hero){
   changed=true
  }
  const packet=make('div','mechanics',{'aria-hidden':'true'}), animations=[]
- // A resize invalidates the measured packet positions. Finish this deal only once.
- const settleDeal=()=>animations.forEach(animation=>animation.finish())
+ let stopWatching
  try{
   const decoded=await Promise.all(art.map(entry=>entry.promise))
   if(!decoded.every(Boolean)){
@@ -1115,15 +1133,13 @@ async function riffle(hero){
   // Use the same animation clock as the cards, even if the first frame arrives late.
   const backs=packet.animate([{opacity:1},{opacity:1}],{duration:795})
   animations.push(backs)
-  window.addEventListener('resize',settleDeal,{once:true})
-  document.addEventListener('visibilitychange',settleDeal,{once:true})
+  stopWatching=watchDeal(area,box.width,animations)
   await backs.finished.catch(()=>{})
   update()
   await Promise.allSettled(animations.map(a=>a.finished))
   if(hero)burst(area,13)
  }finally{
-  window.removeEventListener('resize',settleDeal)
-  document.removeEventListener('visibilitychange',settleDeal)
+  stopWatching?.()
   animations.forEach(a=>a.cancel())
   packet.remove()
   area.classList.remove('in-shuffle')
@@ -1493,12 +1509,26 @@ if(location.hash==='#library')openLibrary()
 $('#see-all').onclick=()=>{readingBox.close();filter='All';openLibrary()}
 const stack=$('.e-stack'), events=$$('.event')
 const eventSection=$('#events'), eventStage=$('.event-stack')
-function eventAtScroll(top,viewport,stage){
- // Hold the nearest frame only once the whole card stack is out of view.
- if(stage.top>viewport)top-=stage.top-viewport
- if(stage.bottom<0)top-=stage.bottom
+function eventAtScroll(top,viewport,stage,minTop=top){
  const span=Math.max(200,viewport*.44)
- return Math.abs(top)<=.5?1:1-top/span
+ // Let the section reach mid-screen and the stack enter before it turns.
+ const approach=viewport-(stage.top-top)
+ const start=Math.min(viewport*.5,approach*.6)
+ const ramp=Math.max(start,span*.7) // Avoid a rushed turn in short windows.
+ // Rewind at cruising speed, skipping the opening pause. If we turned
+ // around partway in, join the return path at that exact card position.
+ const pivot=Math.max(start-ramp,minTop)
+ if(top>pivot)return eventProgress(start-pivot,ramp,span)-(top-pivot)/span
+ const travel=start-top+Math.min(0,stage.bottom)
+ return eventProgress(travel,ramp,span)
+}
+function eventProgress(travel,ramp,span){
+ if(travel<=0)return 0
+ if(Math.abs(travel-ramp)<=.5)return 1
+ if(travel>=ramp)return 1+(travel-ramp)/span
+ // Start at rest and meet the scrolling speed at the end of the first turn.
+ const t=travel/ramp
+ return t*t*(3-2*t-(1-t)*ramp/span)
 }
 // One unit is one card. Scroll, hover and focus all turn the same ring.
 function carouselPose(x,z,depth){
@@ -1562,12 +1592,20 @@ function eventArt(position,direct=-1,time=0){
   stack.children[k].style.cssText=`z-index:${depth};--a:${angle}deg;--x:${x}%;--y:${y}%;--scale:${scale}`
  })
 }
+let eventMinTop=Infinity
 function syncEventArt(time){
  eventFrame=0
  const box=eventSection.getBoundingClientRect()
- if(box.bottom<0||box.top>innerHeight)return
+ if(box.bottom<0||box.top>innerHeight){
+  eventMinTop=box.top
+  return
+ }
+ // Keep the same path through direction changes until the cards leave
+ // below the viewport. The next downward entrance can then start fresh.
+ const stage=eventStage.getBoundingClientRect()
+ eventMinTop=stage.top>=innerHeight?box.top:Math.min(eventMinTop,box.top)
  const focused=events.findIndex(link=>link.matches(':focus-visible'))
- const position=orbitDemo?orbitDemo.position():eventAtScroll(box.top,innerHeight,eventStage.getBoundingClientRect())
+ const position=orbitDemo?orbitDemo.position():eventAtScroll(box.top,innerHeight,stage,motion()?eventMinTop:box.top)
  eventArt(motion()?position:Math.round(position),focused>=0?focused:hoverEvent,time)
 }
 function queueEventArt(){
