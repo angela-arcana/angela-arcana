@@ -23,7 +23,7 @@ const blackPalette={
  '070f21':'140f0f', '070c1d':'140e0e', '03091c':'0f0a0a', '050818':'100b0b',
  '290af3':'231d1d', '12045e':'191313', '0b0928':'161010', '100820':'130d0d', '0d0929':'140e0e'
 }
-const softBlack={palette:blackPalette,portrait:'angela-black.jpg?v=3'}
+const softBlack={palette:blackPalette,portrait:'angela-black.jpg?v=4'}
 const themes=new Map([
  ['green',{title:'Deep Emerald',palette:emeraldPalette}],
  ['black',{...softBlack,title:'Soft Black'}],

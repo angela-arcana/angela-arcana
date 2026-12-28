@@ -901,7 +901,13 @@ function burst(parent,number){
   const theta=(j+.5)*Math.PI*2/number, speed=.34+.17*Math.random()
   const x=width*speed*Math.cos(theta)
   const y=height*speed*Math.sin(theta)
-  p.animate([{transform:'scale(.1)',opacity:0},{opacity:.98,offset:.4},{transform:`translate(${x}px,${y}px) rotate(100deg) scale(.1)`,opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.16,.64,.33,1)',delay:j*8}).onfinish=()=>p.remove()
+  // Hide each star through its staggered delay and until it clears the center.
+  p.animate([
+   {transform:'translate(0,0) rotate(0deg) scale(.1)',opacity:0},
+   {opacity:0,offset:.18},
+   {opacity:.98,offset:.4},
+   {transform:`translate(${x}px,${y}px) rotate(100deg) scale(.1)`,opacity:0}
+  ],{duration:800+Math.random()*300,easing:'cubic-bezier(.16,.64,.33,1)',delay:j*8,fill:'both'}).onfinish=()=>p.remove()
  }
 }
 const handles=$$('.handle')

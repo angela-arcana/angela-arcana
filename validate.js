@@ -11,8 +11,8 @@ const base='https://review.example', url='/'+env.PREVIEW_PATH+'/'
 const visit=(path,options={},settings=env)=>app.fetch(new Request(base+path,options),settings)
 const variants=[
  {folder:'green',title:'Deep Emerald',color:'002019',id:'b'},
- {folder:'black',title:'Soft Black',color:'231d1d',id:'c',portrait:'angela-black.jpg?v=3'},
- {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=3',satin:true}
+ {folder:'black',title:'Soft Black',color:'231d1d',id:'c',portrait:'angela-black.jpg?v=4'},
+ {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=4',satin:true}
 ]
 const marks={'cartier.png':'image/png','saturn-road.png':'image/png','weddings.svg':'image/svg+xml'}
 const guardedPaths=variants.flatMap(({folder})=>[
@@ -142,6 +142,22 @@ const part=(from,to)=>{
  const a=script.indexOf(from),b=script.indexOf(to,a+1)
  assert.ok(a>=0&&b>a,from)
  return script.slice(a,b)
+}
+// Delayed stars must never paint at full size over the newly turned card.
+{
+ const tracks=[]
+ const make=()=>({style:{},animate(frames,timing){tracks.push({frames,timing});return {}}})
+ const burst=vm.runInNewContext(part('function burst(','const handles=')+'\nburst',{motion:()=>true,make,spark:''})
+ burst({clientWidth:600,clientHeight:480,append(){}},13)
+ assert.equal(tracks.length,13)
+ assert.ok(tracks.some(({timing})=>timing.delay>0))
+ for(const {frames,timing} of tracks){
+  assert.equal(timing.fill,'both','hide the star during its delay and until cleanup')
+  assert.equal(frames[0].opacity,0)
+  assert.ok(frames[1].offset>0&&frames[1].opacity===0,'stay invisible while leaving the center')
+  assert.ok(frames.some(frame=>frame.opacity>0),'keep the outward shimmer')
+  assert.equal(frames.at(-1).opacity,0)
+ }
 }
 // Phone toolbars can repeatedly resize the viewport without changing
 // either spread. A later rotation must still settle the deal exactly once.
