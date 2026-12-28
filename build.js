@@ -43,7 +43,7 @@ async function get(file) {
   return result
 }
 let html = await (await get('')).text()
-assert(html.includes('id="satin-gold"') && html.includes('angela-black.jpg?v=2'))
+assert(html.includes('id="satin-gold"') && html.includes('angela-black.jpg?v=3'))
 function replaceOnce(oldText,newText) {
   assert.equal(html.split(oldText).length, 2, 'Check preview marker: '+oldText)
   html=html.replace(oldText,()=>newText)

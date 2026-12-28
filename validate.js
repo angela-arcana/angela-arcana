@@ -11,8 +11,8 @@ const base='https://review.example', url='/'+env.PREVIEW_PATH+'/'
 const visit=(path,options={},settings=env)=>app.fetch(new Request(base+path,options),settings)
 const variants=[
  {folder:'green',title:'Deep Emerald',color:'002019',id:'b'},
- {folder:'black',title:'Soft Black',color:'231d1d',id:'c',portrait:'angela-black.jpg?v=2'},
- {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=2',satin:true}
+ {folder:'black',title:'Soft Black',color:'231d1d',id:'c',portrait:'angela-black.jpg?v=3'},
+ {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=3',satin:true}
 ]
 const marks={'cartier.png':'image/png','saturn-road.png':'image/png','weddings.svg':'image/svg+xml'}
 const guardedPaths=variants.flatMap(({folder})=>[
