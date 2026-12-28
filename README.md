@@ -16,7 +16,9 @@ The deck shuffles between visits. Its order can differ between devices.
 
 ## Hosting
 
-The Vercel configuration serves only `public/`. Use a clean build directory. An optional `REVIEW_PATH` environment value of 48 lowercase hexadecimal characters places the demo under `/<value>/gold/`. Keep that value outside Git. Use Vercel deployment protection to control who can open a review.
+Vercel serves only `public/`. Production requires `REVIEW_PATH`, a secret set in Vercel containing 48 lowercase hexadecimal characters. The page and its images live under `/<value>/gold/`. Keep the value and full link out of Git. A build with a missing or invalid path or unexpected root files will stop. Use a clean build directory.
+
+Anyone with the full production link can open the review. This is an unlisted URL, so it does not restrict access to the public GitHub source or images. Keep Vercel Authentication on for branch previews, which serve the site at the root without the production secret.
 
 The Worker expects a private `PREVIEW_PATH` value of 48 lowercase hexadecimal characters and a D1 binding called `DB` with the schema in `drizzle/`. Its Gold route is `/<value>/gold/`. The tests use an in-memory SQLite database. No live credentials or customer records are included. The Worker saves preview inquiries without sending email.
 

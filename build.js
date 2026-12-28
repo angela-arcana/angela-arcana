@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {Script} from 'node:vm'
+
+// Only local builds and Vercel's sign-in-protected branch previews may use /.
+const key = (process.env.REVIEW_PATH || '').trim()
+const onVercel = process.argv.includes('--vercel') || process.env.VERCEL === '1' || !!process.env.VERCEL_ENV
+const requirePath = onVercel && process.env.VERCEL_ENV !== 'preview'
+if ((requirePath || key) && !/^[a-f0-9]{48}$/.test(key)) {
+  throw new Error('A valid REVIEW_PATH is required to build the review site.')
+}
+if (key && existsSync('public') && readdirSync('public').some(name => name !== 'robots.txt' && name !== key)) {
+  throw new Error('Unexpected files in public/. Build the review site in a clean directory.')
+}
 
 // Build the full reference Worker for local tests. Only public/ is served.
 const text = file => readFileSync(file, 'utf8')
@@ -52,8 +63,6 @@ assert.doesNotMatch(html,/\bfetch\s*\(|api\/inquiries|PREVIEW_PATH|XMLHttpReques
 assert(html.includes('type="submit" class="btn light" disabled'))
 for (const [,script] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new Script(script)
 
-const key = process.env.REVIEW_PATH || ''
-if (key) assert.match(key, /^[a-f0-9]{48}$/)
 const out = key ? 'public/'+key+'/gold/' : 'public/'
 mkdirSync(out+'cards', {recursive:true})
 writeFileSync('public/robots.txt', 'User-agent: *\nDisallow: /\n')
