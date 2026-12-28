@@ -189,6 +189,86 @@ const part=(from,to)=>{
  assert.equal(finishes,2,'leaving the page settles an active deal')
 }
 console.log('Mobile toolbar resizes, later rotation, hidden page and shuffle cleanup passed.')
+// Run the real shuffle against independently controlled artwork and animation clocks.
+{
+ const timers=new Set(),animations=[],placed=[],errors=[],busy=new Set()
+ const make=()=>({
+  classList:{add(){},remove(){}},style:{removeProperty(){}},append(){},remove(){},
+  getBoundingClientRect:()=>({width:600,height:480}),getAnimations:()=>[],querySelector:make,
+  setAttribute:key=>busy.add(key),removeAttribute:key=>busy.delete(key),
+  animate(frames,{duration}){
+   const {promise,resolve}=Promise.withResolvers()
+   const track={duration,finished:promise,finish:resolve,cancel:resolve}
+   animations.push(track)
+   return track
+  }
+ })
+ const ctx={
+  document:new EventTarget(),window:new EventTarget(),library:{},readingBox:{},pendingDraw:null,
+  make,$:()=>make(),$$:()=>[],handles:[make(),make(),make()],getComputedStyle:()=>({width:'200px',getPropertyValue:()=>0}),
+  display:[1,2,3],cards,dealing:false,motion:()=>true,endOpening(){},say(){},burst(){},rememberWelcome(){},
+  loadArt:id=>({id,ready:false,promise:new Promise(()=>{})}),
+  put(el,id,face){assert.ok(face.ready);assert.equal(face.id,id);placed.push(id)},
+  cardError:()=>errors.push('retry'),
+  setTimeout(fn){timers.add(fn);return fn},clearTimeout:fn=>timers.delete(fn)
+ }
+ const deal=vm.runInNewContext(
+  part('const spring=','const byId=')+part('const welcomePool=','function lastWelcome')
+  +part('let upcoming=null','function takeArt(')+part('const turnTime=','function settle(')
+  +part('const glide=','function endOpening(')+part('function faces(',"$('#redeal').onclick")
+  +'\n({riffle,primeWelcome})',ctx)
+ const tick=()=>new Promise(resolve=>setImmediate(resolve))
+ const first=deal.primeWelcome()
+ first[0].ready=first[2].ready=true
+ let spare
+ ctx.loadArt=id=>(spare={id,ready:true,promise:Promise.resolve(true)})
+ const attempt=deal.riffle(true)
+ assert.ok(animations.length,'motion must start while the center image is still pending')
+ const tracks=animations.length,chosen=spare.id
+ await deal.riffle(true)
+ assert.equal(animations.length,tracks,'a second click must not start another packet')
+ assert.deepEqual(placed,[])
+ const backs=animations.at(-1)
+ assert.ok(backs.duration>435&&backs.duration<1928)
+ backs.finish()
+ await tick()
+ assert.deepEqual(new Set(placed),new Set([first[0].id,chosen,first[2].id]))
+ assert.equal(new Set([...placed,1,2,3]).size,6)
+ first[1].ready=true
+ animations.splice(0).forEach(track=>track.finish())
+ await attempt
+ assert.equal(placed.length,3,'a late face must not overwrite the revealed cards')
+ assert.equal(busy.size+timers.size,0)
+ // Failed artwork leaves the existing spread intact. Lost finish events still release the button.
+ ctx.loadArt=id=>({id,ready:false,failed:true,promise:Promise.resolve(false)})
+ for(const face of deal.primeWelcome()){face.ready=false;face.failed=true}
+ const failed=deal.riffle(true)
+ animations.splice(0).forEach(track=>track.finish())
+ await failed
+ assert.deepEqual(errors,['retry'])
+ assert.equal(placed.length,3)
+ ctx.loadArt=id=>({id,ready:true,promise:Promise.resolve(true)})
+ ctx.handles.forEach(el=>el.querySelector=selector=>selector==='img'?{naturalWidth:600}:make())
+ const retry=deal.riffle(true)
+ assert.ok(busy.has('aria-busy'))
+ ctx.loadArt=id=>({id,ready:false,promise:new Promise(()=>{})})
+ for(let i=0;i<2;i++){
+  for(const expire of timers)expire()
+  await tick()
+ }
+ await retry
+ assert.equal(placed.length,6)
+ assert.equal(ctx.dealing,false)
+ assert.equal(busy.size+timers.size,0)
+ // A second click just after the reveal can beat all three network responses.
+ const rapid=deal.riffle(true)
+ animations.splice(0).forEach(track=>track.finish())
+ await rapid
+ assert.equal(placed.length,9)
+ assert.equal(new Set(placed.slice(3)).size,6,'each repeated shuffle still shows three different cards')
+ assert.deepEqual(errors,['retry'])
+}
+console.log('Immediate shuffles, slow replacement, late images, duplicate clicks, failure, retry and animation deadlines passed.')
 // Check each real in-page destination, including the separate deck dialog.
 const anchors=[...body.matchAll(/<a [^>]*href="#([^"]+)"/g)].map(m=>m[1])
 for(const id of new Set(anchors)){

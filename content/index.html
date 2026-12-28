@@ -435,6 +435,9 @@ dialog .round:focus-visible{outline:2px solid var(--blue);outline-offset:3px;box
 button[aria-busy=true]{cursor:progress}
 .draw-error{color:inherit;font-size:15px;margin-block:8px;display:block}
 .stage>.draw-error{position:absolute;bottom:0;left:0}
+@media(max-width:760px){
+ .stage>.draw-error{right:0;bottom:-4px;margin:0;font-size:14px;line-height:18px;text-align:center}
+}
 .table .draw-error{text-align:center}
 
 /* Midnight navy, matte gold and ivory */
@@ -914,8 +917,11 @@ const handles=$$('.handle')
 // The welcome spread uses only bright illustrated scenes. The reading deck remains complete.
 const welcomePool=[1,2,3,6,8,14,17,18,19,21,32,33,34,36,46,47,48,74,76]
 function welcomeTrio(previous=[]){
- const available=pile(welcomePool.filter(id=>!previous.includes(id)))
+ return arrangeWelcome(pile(welcomePool.filter(id=>!previous.includes(id))))
+}
+function arrangeWelcome(available){
  const center=available.find(id=>[2,3,6,14,17,19,21,33,34,48,76].includes(id))
+ if(center==null||available.length<3)return null
  const sides=available.filter(id=>id!==center)
  return [sides[0],center,sides[1]]
 }
@@ -953,21 +959,63 @@ function decodeArt(image){
   image.addEventListener('error',failed,{once:true})
  })
 }
-function warm(id){
- if(prepared.has(id))return prepared.get(id)
+function loadArt(id){
  const image=new Image(600,1020)
  image.alt=''
  image.decoding='sync'
- const entry={image,ready:false}
+ const entry={id,image,ready:false}
  image.src=cards[id].src
  entry.promise=decodeArt(image).then(ok=>{
   entry.ready=ok
-  if(!entry.ready&&prepared.get(id)===entry)prepared.delete(id)
-  return entry.ready
+  entry.failed=!ok
+  return ok
+ })
+ return entry
+}
+function warm(id){
+ if(prepared.has(id))return prepared.get(id)
+ const entry=loadArt(id)
+ entry.promise.then(ok=>{
+  if(!ok&&prepared.get(id)===entry)prepared.delete(id)
  })
  if(prepared.size>=8)prepared.delete(prepared.keys().next().value)
  prepared.set(id,entry)
  return entry
+}
+// Prepare one hand ahead, independently of the images used in the reading dialog.
+let upcoming=null,reserve=[]
+function primeWelcome(){
+ if(upcoming?.every(face=>face.failed))upcoming=null
+ if(!upcoming)upcoming=welcomeTrio(display).map(id=>reserve.find(face=>face.id===id)??loadArt(id))
+ return upcoming
+}
+function prepareDeal(){
+ const art=primeWelcome()
+ // Before there is a reserve, one extra image can cover any slow slot.
+ let spare
+ if(!reserve.length&&art.some(face=>!face.ready)){
+  const used=[...display,...art.map(face=>face.id)]
+  spare=loadArt(welcomeTrio(used)[1])
+ }
+ return {art,spare}
+}
+function showDeal({art,spare}){
+ // Prefer the planned cards. A fast second shuffle can also draw from the last
+ // hand, which is already decoded and has no cards in common with this one.
+ const ready=new Map()
+ const [left,top,right]=art
+ for(const face of [top,left,right,spare,...pile(reserve)]){
+  if(face?.ready)ready.set(face.id,face)
+ }
+ const ids=arrangeWelcome([...ready.keys()])
+ if(art.some(face=>face.failed||ids?.includes(face.id)))upcoming=null
+ if(!ids)return false
+ reserve=handles.map((el,i)=>({id:display[i],image:el.querySelector('img'),ready:true}))
+ if(reserve.some(face=>!face.image.naturalWidth))reserve=[]
+ display=ids
+ rememberWelcome(display)
+ handles.forEach((el,i)=>put(el,display[i],ready.get(display[i])))
+ return true
 }
 function takeArt(id,art=prepared.get(id)){
  if(!art?.ready)return null
@@ -1052,6 +1100,7 @@ function endOpening(animate=false){
  opening=false
  if(animate&&motion())animateTop()
  $('.feature').classList.remove('prelude','awaiting-deal')
+ primeWelcome()
 }
 function openOrbits(){
  const sky=$('.sky')
@@ -1134,34 +1183,42 @@ function watchDeal(area,width,animations){
  return stop
 }
 
+async function waitAtMost(work,ms){
+ let timer
+ const limit=new Promise(resolve=>{timer=setTimeout(resolve,ms)})
+ try{await Promise.race([work,limit])}finally{clearTimeout(timer)}
+}
 // Keep the real cards in the layout. Only the extra leaves inside the packets are temporary.
 async function riffle(hero){
  const area=hero?$('.feature'):fan, button=hero?$('#redeal'):$('#refan')
  if(dealing||pendingDraw||readingBox.open||library.open)return
- dealing=true
- button.setAttribute('aria-busy','true')
- const next=hero?welcomeTrio(display):null
- const art=hero?next.map(warm):[]
- let changed=false
- const update=()=>{
-  if(hero){display=next;rememberWelcome(next);handles.forEach((el,i)=>put(el,next[i],art[i]))}
-  else reseedFan()
-  changed=true
- }
  const packet=make('div','mechanics',{'aria-hidden':'true'}), animations=[]
- let stopWatching
+ let stopWatching,changed=false
+ dealing=true
  try{
-  const decoded=await Promise.all(art.map(entry=>entry.promise))
-  if(!decoded.every(Boolean)){
-   cardError($('.stage'),'Couldn’t load the next cards. Please shuffle again.')
+  button.setAttribute('aria-busy','true')
+  if(hero){
+   $('.stage .draw-error')?.remove()
+   endOpening()
+  }
+  const plan=hero?prepareDeal():null
+  const update=()=>{
+   if(hero&&!showDeal(plan))return
+   if(!hero)reseedFan()
+   changed=true
+   if(hero)primeWelcome()
+  }
+  const swapAt=1600
+  if(motion()&&!document.hidden){
+   const incoming=hero?$$('#spread .falling,#spread .turn'):$$('.fan-slot')
+   const arrivals=incoming.flatMap(el=>el.getAnimations().map(a=>a.finished))
+   if(arrivals.length)await waitAtMost(Promise.allSettled(arrivals),2000)
+  }
+  if(!motion()||document.hidden){
+   if(hero&&!document.hidden)await waitAtMost(Promise.all(plan.art.map(face=>face.promise)),swapAt)
+   update()
    return
   }
-  if(hero)endOpening()
-  if(motion()){
-   const incoming=hero?$$('#spread .falling,#spread .turn'):$$('.fan-slot')
-   await Promise.allSettled(incoming.flatMap(el=>el.getAnimations().map(a=>a.finished)))
-  }
-  if(!motion()||document.hidden){update();return}
   const source=hero?[handles[0],handles[2],handles[1]]:Array.from(fan.querySelectorAll('.fan-slot'))
   source.forEach(el=>{
    el.classList.remove('hot')
@@ -1219,23 +1276,26 @@ async function riffle(hero){
     ])
    }
   }
-  // Use the same animation clock as the cards, even if the first frame arrives late.
-  const backs=packet.animate([{opacity:1},{opacity:1}],{duration:795})
+  // Load in parallel with the shuffle. All faces are hidden from 435 to 1928 ms.
+  const backs=packet.animate([{opacity:1},{opacity:1}],{duration:swapAt})
   animations.push(backs)
   stopWatching=watchDeal(area,box.width,animations)
-  await backs.finished.catch(()=>{})
+  // Observe completion before cancellation can replace an animation's finished promise.
+  const finished=Promise.allSettled(animations.map(a=>a.finished))
+  await waitAtMost(backs.finished.catch(()=>{}),time)
   update()
-  await Promise.allSettled(animations.map(a=>a.finished))
-  if(hero)burst(area,13)
+  await waitAtMost(finished,time+turnTime-swapAt+600)
+  if(hero&&changed&&!document.hidden)burst(area,13)
  }finally{
+  dealing=false
+  button.removeAttribute('aria-busy')
   stopWatching?.()
   animations.forEach(a=>a.cancel())
   packet.remove()
   area.classList.remove('in-shuffle')
   if(!hero&&fan.children.length!==(narrow.matches?7:spreadSize))dealFan(false)
-  button.removeAttribute('aria-busy')
   if(changed)say(hero?'New cards. '+display.map(id=>cards[id].name).join(', '):'The deck has been reshuffled.')
-  dealing=false
+  else if(hero)cardError($('.stage'),'Cards aren’t ready. Shuffle again.')
  }
 }
 $('#redeal').onclick=()=>riffle(true)
