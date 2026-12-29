@@ -612,7 +612,7 @@ footer.site-footer .icon{color:var(--gold)}
 #inquiry .picker-button[aria-expanded=true] svg{transform:rotate(180deg)}
 #inquiry .picker-button:is(:hover,[aria-expanded=true]){border-color:var(--accent)}
 #inquiry .session-list{
- --fg:var(--ink);--quiet:#655545;--accent:var(--oldgold);--line:var(--paper-rule);background:var(--paper);
+ background:var(--deep);
  position:absolute;left:0;right:0;top:calc(100% + 7px);isolation:isolate;z-index:4;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:6px 8px;border:1px solid var(--line);border-radius:0;color:var(--fg);box-shadow:0 14px 32px -8px #100a0961;transform-origin:50% 0;text-align:left
 }
 #inquiry .session-list.above{bottom:calc(100% + 7px);top:auto;transform-origin:50% 100%}
@@ -623,7 +623,6 @@ footer.site-footer .icon{color:var(--gold)}
 #inquiry .session-list [aria-selected=true] svg{opacity:1}
 #inquiry .session-list small{font:400 14px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.012em;color:var(--quiet);font-variant-numeric:tabular-nums}
 #inquiry .session-list [aria-selected=true],#inquiry .session-list .aim{color:var(--accent)}
-#inquiry .session-list [role=option].aim{--accent:var(--paper);background:var(--deep)}
 #inquiry .session-list [role=option].aim small{color:inherit}
 #inquiry .service-select .picker-button:focus-visible{position:relative;outline:none}
 #inquiry .picker-button:focus-visible::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--accent)}
