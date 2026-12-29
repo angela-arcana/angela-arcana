@@ -12,7 +12,8 @@ const visit=(path,options={},settings=env)=>app.fetch(new Request(base+path,opti
 const variants=[
  {folder:'green',title:'Deep Emerald',color:'002019',id:'b'},
  {folder:'black',title:'Soft Black',color:'231d1d',id:'c',portrait:'angela-black.jpg?v=4'},
- {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=4',satin:true}
+ {folder:'gold',title:'Satin Gold',color:'231d1d',id:'d',portrait:'angela-black.jpg?v=4',satin:true},
+ {folder:'quiet-gold',title:'Quiet Gold',color:'231d1d',id:'e',portrait:'angela-black.jpg?v=4',satin:true}
 ]
 const marks={'cartier.png':'image/png','saturn-road.png':'image/png','weddings.svg':'image/svg+xml'}
 const guardedPaths=variants.flatMap(({folder})=>[
@@ -96,11 +97,31 @@ for(const {folder,color,title,portrait,satin=false} of variants){
  assert.equal(photo.headers.get('content-type'),'image/jpeg')
  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),readFileSync('content/'+photoUrl.split('?')[0]))
  const normalized=html.replace(satinStyle,'').replace(src,basePortrait)
- assert.ok(stripColors(body)===stripColors(normalized),folder+' must match the base layout')
- assert.ok(normalized.slice(normalized.indexOf('<main>'))===body.slice(body.indexOf('<main>')))
+ const layout=folder==='quiet-gold'?readFileSync('content/quiet-gold.html','utf8'):body
+ assert.ok(stripColors(layout)===stripColors(normalized),folder+' must match its source layout')
+ assert.ok(normalized.slice(normalized.indexOf('<main>'))===layout.slice(layout.indexOf('<main>')))
 }
 assert.equal(await (await visit(url)).text(),body)
-console.log('All four themes preserve the layout and scripts. Only soft black and satin gold load the new portrait.')
+console.log('All themes preserve their source layout, scripts and portrait.')
+
+// Check the actual static pages independently of the reference Worker.
+const reviewPath=process.env.REVIEW_PATH?.trim()
+const root=reviewPath?'public/'+reviewPath+'/':'public/'
+const satin=readFileSync(root+(reviewPath?'gold/':'')+'index.html','utf8')
+const quiet=readFileSync(root+'quiet-gold/index.html','utf8')
+assert.match(satin,/<title>Satin Gold · Angela Arcana<\/title>/)
+assert.match(satin,/class="emblem"/)
+assert.match(quiet,/<title>Quiet Gold · Angela Arcana<\/title>/)
+assert.doesNotMatch(quiet,/class="emblem"|class="eyebrow"|class="rail"|booking-star|Browse all (?:tarot )?cards/)
+for(const page of [satin,quiet]){
+ assert.match(page,/id="redeal"/)
+ assert.match(page,/id="library"/)
+ assert.match(page,/data-inbox="demo"/)
+ assert.match(page,/const canSubmit=false/)
+ assert.doesNotMatch(page,/api\/inquiries|data-inbox="(?:preview|live)"/)
+ assert.equal(JSON.parse(page.match(/const cards=(\[.*\]);\n/)[1]).length,84)
+}
+console.log('Separate Satin Gold and Quiet Gold previews passed with both static forms disabled.')
 assert.match(body,/Book a reading with Angela/)
 assert.match(body,/<nav id="nav"[^>]*>.*<a href="#deck">The Deck<\/a>/)
 assert.match(body,/<span class="desktop-label">Browse all tarot cards<\/span>/)

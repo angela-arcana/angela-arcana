@@ -27,19 +27,21 @@ const softBlack={palette:blackPalette,portrait:'angela-black.jpg?v=4'}
 const themes=new Map([
  ['green',{title:'Deep Emerald',palette:emeraldPalette}],
  ['black',{...softBlack,title:'Soft Black'}],
- ['gold',{...softBlack,title:'Satin Gold',satin:true}]
+ ['gold',{...softBlack,title:'Satin Gold',satin:true}],
+ ['quiet-gold',{...softBlack,title:'Quiet Gold',satin:true,quiet:true}]
 ])
 function themedPage(theme){
  if(!theme)return homepage
  if(!theme.page){
   const {title,palette,portrait,satin}=theme
-  const start=homepage.indexOf('<main>')
-  const header=homepage.slice(0,start)
+  const source=theme.quiet?quietHomepage:homepage
+  const start=source.indexOf('<main>')
+  const header=source.slice(0,start)
    .replace(/(#|%23)([0-9a-f]{6})(?=(?:[0-9a-f]{2})?\b)/g,
      (match,prefix,hex)=>Object.hasOwn(palette,hex)?prefix+palette[hex]:match)
    .replace(/<title>[^<]*<\/title>/,'<title>'+title+' · Angela Arcana</title>')
   const head=satin?header.replace('</head>',()=>'<style id="satin-gold">'+satinCss+'</style></head>'):header
-  const body=homepage.slice(start)
+  const body=source.slice(start)
   theme.page=head+(portrait?body.replace('src="angela.jpg?v=2"','src="'+portrait+'"'):body)
  }
  return theme.page
