@@ -80,10 +80,31 @@ nav a{position:relative;padding-block:10px}
 #menu{display:none}
 .stage{flex:1;display:grid;grid-template-columns:52% 48%;grid-template-rows:1fr auto auto 1fr;position:relative;align-items:center;min-height:clamp(425px,37.5vw,790px);padding-block:1em}
 .titling{grid-row:2;grid-column:1;width:100%;position:relative;z-index:1}
-h1{display:flex;flex-direction:column;align-items:center;width:79%;margin-inline:auto;gap:min(1.16vw,24px)}
-h1 .lettering{-webkit-mask-size:100% auto;mask-size:100% auto}
-.ink-angela{width:100%}
-.ink-arcana{width:100%;align-self:flex-start}
+/* Split the 3120-unit masks in the clear space after AN and AR.
+   Move the trailing letters together so the other pairs keep their spacing. */
+h1{
+  --kern:50;
+  --line:calc(100% * 3120 / (3120 - var(--kern)));
+  display:grid;grid-template-columns:100%;align-items:start;
+  width:79%;margin-inline:auto;gap:min(1.16vw,24px)
+}
+h1 .lettering{
+  width:var(--line);
+  -webkit-mask-size:100% auto;mask-size:100% auto;
+  clip-path:polygon(0 0,var(--cut-top) 0,var(--cut-bottom) 100%,0 100%)
+}
+h1 .ink-angela{grid-area:1/1;--cut-top:39.4%;--cut-bottom:32.2%}
+h1 .ink-arcana{
+  grid-area:2/1;--cut-top:35%;--cut-bottom:35%;
+  /* Both first A tips sit at x=575. Match the span to the last A after kerning. */
+  --span:calc((2540 - var(--kern)) / (2485 - var(--kern)));
+  width:calc(var(--line) * var(--span));
+  margin-inline-start:calc((1 - var(--span)) * var(--line) * 575 / 3120)
+}
+h1 .lettering[aria-hidden]{
+  clip-path:polygon(var(--cut-top) 0,100% 0,100% 100%,var(--cut-bottom) 100%);
+  transform:translateX(calc(-100% * var(--kern) / 3120))
+}
 .actions{grid-column:1;grid-row:3;padding-left:2%;gap:clamp(26px,2.1vw,45px);margin-top:clamp(30px,3.35vw,70px)}
 .actions .btn{padding:1.02em 1.52em}
 .feature{grid-row:1/5;grid-column:2;position:relative;width:99%;margin-left:3%;align-self:center;aspect-ratio:1.27;display:grid;place-items:center;perspective:1600px;container-type:inline-size}
@@ -600,7 +621,10 @@ footer.site-footer .icon{color:var(--gold)}
 </header>
 <div class="stage">
 <div class="titling">
-<h1><span class="lettering ink-angela">Angela</span> <span class="lettering ink-arcana">Arcana</span></h1>
+<h1>
+  <span class="lettering ink-angela">Angela</span><span class="lettering ink-angela" aria-hidden="true"></span>
+  <span class="lettering ink-arcana">Arcana</span><span class="lettering ink-arcana" aria-hidden="true"></span>
+</h1>
 </div>
 <div class="feature awaiting-deal prelude" aria-label="Featured cards" role="group">
 <div class="sky" aria-hidden="true"><svg viewBox="0 0 700 620" fill="none"><g stroke="currentColor" stroke-width=".85">
